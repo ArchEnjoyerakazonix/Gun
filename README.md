@@ -10,9 +10,11 @@ require review; a finding is not automatically a confirmed vulnerability.
 ## Install
 
 Requires Python 3.10 or later. Linux is the primary development platform.
-Install from this checkout; no PyPI release is implied:
+Install from the public repository (no PyPI release is implied):
 
 ```bash
+git clone https://github.com/ArchEnjoyerakazonix/Gun-public-ready.git
+cd Gun-public-ready
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install .
@@ -28,6 +30,15 @@ gun-tui
 
 ## Scan
 
+Start with the included illustrative example:
+
+```bash
+gun examples/vulnerable_app.py --no-sca --no-cache
+```
+
+The example should report a CWE-78 command-injection finding and exit with
+status 1. Then scan your own project, or save a machine-readable report:
+
 ```bash
 gun path/to/project --no-sca --no-cache
 gun path/to/project --no-sca --json -o findings.json
@@ -37,7 +48,9 @@ python -m security_auditor path/to/project --no-sca
 
 Exit codes: **0** no reported findings, **1** findings, **2** incomplete analysis
 or a usage error. A zero exit code is not proof that a project is secure.
-The scanner reads source; it does not import the scanned application.
+A standard scan reads source; it does not import the scanned application.
+Patch verification and dynamic proof execution have separate execution
+boundaries; see [limitations](docs/limitations.md).
 `gun-cli` is an alias for `gun`. `gun-benchmark` is the source-corpus evaluator.
 
 ## Development and benchmarks
@@ -50,7 +63,9 @@ python -m build
 python -m twine check dist/*
 ```
 
-The five compact corpora contain **210 cases**. See [benchmark methodology](docs/benchmarks.md)
+Run development and benchmark commands from the repository root. The evaluator
+defaults to the legacy reference engine; add `--engine cross-module` to use
+the current cross-module engine. The five compact corpora contain **210 cases**. See [benchmark methodology](docs/benchmarks.md)
 and [data provenance](docs/data-provenance.md) for coverage, labeling, and limitations.
 The corpus files are included in the source distribution, not the installed wheel.
 Use `GUN_CORPORA_DIR` to locate a source corpus from another working directory.
