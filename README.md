@@ -13,8 +13,8 @@ Requires Python 3.10 or later. Linux is the primary development platform.
 Install from the public repository (no PyPI release is implied):
 
 ```bash
-git clone https://github.com/ArchEnjoyerakazonix/Gun-public-ready.git
-cd Gun-public-ready
+git clone https://github.com/ArchEnjoyerakazonix/Gun.git
+cd Gun
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install .
