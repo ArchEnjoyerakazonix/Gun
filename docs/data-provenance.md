@@ -19,20 +19,18 @@ license information before incorporating new data.
 
 ## Semgrep-related regression tests
 
-Six regression files cite Semgrep Rules: test_command_injection_precision,
+GUN was run against the labeled Semgrep Rules corpus to find missed cases.
+Regression suites were subsequently added for the identified coverage gaps.
+Six suites cite those scenarios: test_command_injection_precision,
 test_process_exec_sinks, test_sqlalchemy_fragment_sinks,
 test_sql_execute_dynamic_sinks, test_deserialization_loaders, and
 test_asyncio_exec_sinks. Development commits d15ae4d, 965b4f7, ad21abe,
-84a64ae, and c633456 describe using an independently labeled Semgrep corpus
-to identify coverage gaps and adding regression suites. The development
-workflow cloned Semgrep rules with `--depth 1` without recording its upstream
-commit, so the exact source revision and authorship of every snippet remain
-unconfirmed.
+84a64ae, and c633456 document the benchmark work and added tests.
 
-A normalized three-consecutive-line comparison against upstream Semgrep Rules
-commit 8eb1ac1eaf0926a8b0434a68552f74edcda40db4 found no matches in the six
-files. This cannot exclude adaptations or differences in historical versions.
-The upstream repository identifies its own license; see
-https://github.com/semgrep/semgrep-rules and https://semgrep.dev/legal/rules-license/.
-Before public distribution, establish the provenance of the examples or
-replace uncertain fixtures and review applicable terms.
+The upstream corpus was cloned with `--depth 1` and its exact commit was not
+recorded. A normalized three-consecutive-line comparison of the six files
+against Semgrep Rules commit 8eb1ac1eaf0926a8b0434a68552f74edcda40db4 found
+no matches. This is evidence against direct copying of those sequences, not
+proof of the origin of each snippet or an assessment of possible adaptations.
+The corpus and rules are not bundled; they retain their own terms when obtained
+from https://github.com/semgrep/semgrep-rules.

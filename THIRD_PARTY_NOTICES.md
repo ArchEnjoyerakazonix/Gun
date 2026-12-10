@@ -35,9 +35,13 @@ Source and authoritative terms: https://cwe.mitre.org/about/termsofuse.html
 
 ## Semgrep references
 
-Several regression tests state that their scenarios are grounded in or mirror
-Semgrep's rule corpus. References do not establish whether the test snippets
-were independently authored or derived from upstream files. Their provenance
-requires review against the applicable upstream revision and license before
-public distribution; the MIT license above does not resolve that question.
-See https://github.com/semgrep/semgrep-rules for the upstream rules and terms.
+The GUN analyzer was run against Semgrep Rules' labeled corpus to identify
+coverage gaps. Six regression suites reference scenarios from that evaluation.
+The upstream corpus and rule files are not bundled in this repository.
+Semgrep Rules has its own license; see
+https://github.com/semgrep/semgrep-rules and https://semgrep.dev/legal/rules-license/.
+
+The exact upstream revision used during development was not recorded. A
+comparison against a later revision found no matching three-line sequences in
+the six suites; this does not establish the origin of every test snippet or
+rule out adaptations. See docs/data-provenance.md for the scope of the review.
