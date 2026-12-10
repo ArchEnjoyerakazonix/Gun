@@ -1,0 +1,26 @@
+[
+  {
+    "cve_id": "CVE-2024-23334",
+    "claimed_cwe": "CWE-22",
+    "claimed_keywords": ["static", "path", "traversal"],
+    "repo": "aio-libs/aiohttp",
+    "fix_commit_sha": "63961fa77fa2443109f25c3d8ab94772d3878626",
+    "vulnerable_file_path": "aiohttp/web_urldispatcher.py"
+  },
+  {
+    "cve_id": "CVE-2021-43775",
+    "claimed_cwe": "CWE-22",
+    "claimed_keywords": ["path", "traversal"],
+    "repo": "aimhubio/aim",
+    "fix_commit_sha": "ba7b73a2098066c90f1253476a676f8cbcf79565",
+    "vulnerable_file_path": "aim/web/api/views.py"
+  },
+  {
+    "cve_id": "CVE-2020-11652",
+    "claimed_cwe": "CWE-22",
+    "claimed_keywords": ["file", "roots", "directory"],
+    "repo": "saltstack/salt",
+    "fix_commit_sha": "d5801df94b05158dc8e48c5e6912b065044720f3",
+    "vulnerable_file_path": "salt/wheel/file_roots.py"
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "case_id": "H21-03",
+  "cwe": "CWE-89",
+  "name": "Holdout Class Attribute SQLi",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "class App:\n def run(self):\n  self.q = request.form['u']\n  cursor.execute('SELECT * FROM users WHERE name = ' + self.q)"
+}

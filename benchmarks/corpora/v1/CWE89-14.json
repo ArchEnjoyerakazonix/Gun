@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE89-14",
+  "cwe": "CWE-89",
+  "name": "JSON Request Body SQL Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "u = request.json['u']\ncursor.execute('SELECT * FROM users WHERE name = ' + u)"
+}

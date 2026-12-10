@@ -1,0 +1,11 @@
+{
+  "package": "cryptography",
+  "package_version": "49.0.0",
+  "stub_origin": "stub_file",
+  "stub_hash": "d570a5b6ba3304b20b71ebebe698c02f6479c8adf72253f75b0bd1301e062e72",
+  "recipe_path": "recipes/cryptography.yaml",
+  "recipe_hash": "f15aceea5523235b71a12e44a6d7ad7372742ae0a29eab9610ff1405b5c9cc38",
+  "llm_backend": "null",
+  "prompt_version": "1",
+  "gate_warnings": []
+}

@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE78-10",
+  "cwe": "CWE-78",
+  "name": "Benign Logger False Positive Test",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "x = request.args['c']\nlogger.info(x)"
+}

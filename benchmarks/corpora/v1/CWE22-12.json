@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE22-12",
+  "cwe": "CWE-22",
+  "name": "Ambiguous Path Filter",
+  "is_vulnerable": false,
+  "expected_verdict": "UNCERTAIN",
+  "code": "f = request.args['f']\ny = custom_path_clean(f)\nopen('/tmp/' + y, 'r')"
+}

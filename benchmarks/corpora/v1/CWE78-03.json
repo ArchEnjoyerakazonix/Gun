@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE78-03",
+  "cwe": "CWE-78",
+  "name": "1-hop Command Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "def run(x):\n os.system(x)\ndef h():\n cmd = request.args['c']; run(cmd)"
+}

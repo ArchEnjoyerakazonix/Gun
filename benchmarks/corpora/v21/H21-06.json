@@ -1,0 +1,8 @@
+{
+  "case_id": "H21-06",
+  "cwe": "CWE-22",
+  "name": "Holdout Object Attribute Safe Basename",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "import os\nclass Item: pass\ni = Item()\ni.path = os.path.basename(request.args['f'])\nopen('/tmp/' + i.path, 'r')"
+}

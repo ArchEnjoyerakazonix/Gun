@@ -1,0 +1,68 @@
+name: llm_pipeline
+version: "1.1.0"
+framework: llm
+description: >
+  Untrusted text reaching an LLM prompt or tool call. This pack records an
+  OBSERVATION, not an established vulnerability: reaching the API is not by
+  itself proof that a data/instruction boundary was crossed, nor of what the
+  model is allowed to do with the result. The engine has no model that
+  establishes either, so nothing here claims code execution (CWE-94) and
+  nothing here is reported at HIGH. Findings are kept for audit and excluded
+  from bounty output by default.
+
+types:
+  langchain.chains.LLMChain:
+    methods:
+      invoke:
+        is_sink: true
+        cwe: CWE-1427
+        dangerous_args: [0]
+        dangerous_keywords: [input, prompt]
+      run:
+        is_sink: true
+        cwe: CWE-1427
+        dangerous_args: [0]
+        dangerous_keywords: [input, prompt]
+  langchain_core.runnables.Runnable:
+    methods:
+      invoke:
+        is_sink: true
+        cwe: CWE-1427
+        dangerous_args: [0]
+        dangerous_keywords: [input]
+
+sinks:
+  # Untrusted text reaches the prompt. Whether it crosses from data into
+  # instructions -- the thing CWE-1427 is about -- depends on how the callee
+  # frames it, and an application whose own user controls the prompt may be
+  # working as intended. The role of a message and the presence of tools are
+  # evidence, not a verdict, so neither is used to escalate this.
+  - cwe: CWE-1427
+    category: untrusted_text_reaches_llm_prompt
+    severity: LOW
+    fqns:
+      - langchain.chains.LLMChain.run
+      - langchain.chains.LLMChain.invoke
+      - langchain_core.runnables.Runnable.invoke
+      - langchain_core.runnables.Runnable.batch
+      - llama_index.core.query_engine.BaseQueryEngine.query
+      - llama_index.core.query_engine.BaseQueryEngine.aquery
+      - openai.OpenAI.chat.completions.create
+      - openai.resources.chat.completions.Completions.create
+      - anthropic.resources.messages.Messages.create
+    dangerous_args: [0]
+    dangerous_keywords: [prompt, query, input, messages, content]
+
+  # Untrusted text reaches an agent/tool invocation. Impact depends on which
+  # actions the model can take and which authority boundary they cross; the
+  # engine does not establish either, so this stays an observation.
+  - cwe: CWE-1427
+    category: untrusted_value_reaches_llm_tool_call
+    severity: LOW
+    fqns:
+      - langchain.agents.initialize_agent
+      - langchain.agents.AgentExecutor.invoke
+      - langchain_core.tools.BaseTool.run
+      - langchain_core.tools.BaseTool.invoke
+    dangerous_args: [0]
+    dangerous_keywords: [input, tool_input, messages]

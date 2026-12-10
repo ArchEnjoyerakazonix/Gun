@@ -1,0 +1,28 @@
+name: cryptography
+version: "1.0.0"
+framework: cryptography
+description: "Evidence-driven recipe for Cryptography (AEAD cipher typing, HMAC propagators)."
+
+types:
+  cryptography.hazmat.primitives.ciphers.aead.AESGCM:
+    proven_capabilities: [FILE_LIKE]
+
+  cryptography.hazmat.primitives.ciphers.aead.ChaCha20Poly1305:
+    proven_capabilities: [FILE_LIKE]
+
+  cryptography.hazmat.primitives.hmac.HMAC:
+    proven_capabilities: [FILE_LIKE]
+
+propagators:
+  - fqn: cryptography.hazmat.primitives.ciphers.aead.AESGCM.encrypt
+    from_arg: 1
+    to_result: true
+  - fqn: cryptography.hazmat.primitives.ciphers.aead.AESGCM.decrypt
+    from_arg: 1
+    to_result: true
+  - fqn: cryptography.hazmat.primitives.ciphers.aead.ChaCha20Poly1305.encrypt
+    from_arg: 1
+    to_result: true
+  - fqn: cryptography.hazmat.primitives.ciphers.aead.ChaCha20Poly1305.decrypt
+    from_arg: 1
+    to_result: true

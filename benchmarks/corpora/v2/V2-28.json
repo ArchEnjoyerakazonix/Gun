@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-28",
+  "cwe": "CWE-78",
+  "name": "Multi-Variable String Concatenation Safe",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "import shlex\na = shlex.quote(request.args['a'])\nb = ' --flag '\nos.system(a + b)"
+}

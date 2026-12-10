@@ -1,0 +1,65 @@
+name: flask_werkzeug
+version: "1.0.0"
+framework: Flask
+description: "Model pack for Flask request context, Werkzeug FileStorage, and redirect sinks."
+
+types:
+  flask.Request:
+    doc: "Flask HTTP Request."
+    attributes:
+      args:
+        type: werkzeug.datastructures.ImmutableMultiDict
+        source: flask.request.args
+      form:
+        type: werkzeug.datastructures.ImmutableMultiDict
+        source: flask.request.form
+      values:
+        type: werkzeug.datastructures.CombinedMultiDict
+        source: flask.request.values
+      cookies:
+        type: dict
+        source: flask.request.cookies
+      headers:
+        type: werkzeug.datastructures.Headers
+        source: flask.request.headers
+      files:
+        type: werkzeug.datastructures.ImmutableMultiDict
+        element_type: werkzeug.datastructures.FileStorage
+        source: flask.request.files
+      data:
+        type: bytes
+        source: flask.request.data
+      json:
+        type: dict
+        source: flask.request.json
+
+  werkzeug.datastructures.FileStorage:
+    doc: "Flask/Werkzeug uploaded file stream."
+    proven_capabilities:
+      - FILE_LIKE
+
+sinks:
+  - cwe: CWE-601
+    category: open_redirect
+    severity: MEDIUM
+    fqns:
+      - flask.redirect
+      - werkzeug.utils.redirect
+    dangerous_args: [0]
+    dangerous_keywords: [location, url]
+
+  - cwe: CWE-79
+    category: cross_site_scripting
+    severity: MEDIUM
+    fqns:
+      - flask.render_template_string
+    dangerous_args: [0]
+    dangerous_keywords: [source]
+
+sources:
+  - entrypoint_annotations:
+      - flask.Request
+      - Request
+    entrypoint_names:
+      - request
+    mark_kind: flask.request

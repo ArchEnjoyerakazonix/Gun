@@ -1,0 +1,8 @@
+{
+  "case_id": "V22-S03",
+  "cwe": "CWE-78",
+  "name": "Safe Command Constant/Quoted Noise 3",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "import shlex, os\nc = shlex.quote(request.args.get('c', ''))\nos.system(c)"
+}

@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-08",
+  "cwe": "CWE-78",
+  "name": "Try/Except Safe shlex.quote",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "import shlex\ntry:\n cmd = shlex.quote(request.args['c'])\n os.system(cmd)\nexcept Exception:\n pass"
+}

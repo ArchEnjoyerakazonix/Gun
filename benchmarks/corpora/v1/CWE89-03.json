@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE89-03",
+  "cwe": "CWE-89",
+  "name": "1-hop SQL Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "def q(x):\n cursor.execute('SELECT * FROM users WHERE name = ' + x)\ndef h():\n u = request.form['u']; q(u)"
+}

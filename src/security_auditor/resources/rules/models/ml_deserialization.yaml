@@ -1,0 +1,86 @@
+name: ml_deserialization
+version: "1.1.0"
+framework: ml_supply_chain
+description: "Unsafe model and tensor deserialization defaults and unpinned remote model weight loads in Python ML stacks."
+
+sinks:
+  - cwe: CWE-502
+    category: deserialization
+    severity: CRITICAL
+    fqns:
+      - torch.jit.load
+      - joblib.load
+      - safetensors.torch.load_file
+    dangerous_args: [0]
+    dangerous_keywords: [f, file, path, filename]
+
+  - cwe: CWE-502
+    category: deserialization
+    severity: CRITICAL
+    fqns:
+      - torch.load
+    dangerous_args: [0]
+    configuration_sink: true
+    safe_keyword_values:
+      weights_only: [true]
+
+  - cwe: CWE-502
+    category: deserialization
+    severity: CRITICAL
+    fqns:
+      - numpy.load
+      - numpy.lib.npyio.load
+    dangerous_args: [0]
+    configuration_sink: true
+    safe_keyword_values:
+      allow_pickle: [false]
+
+  - cwe: CWE-502
+    category: remote_code_execution
+    severity: CRITICAL
+    fqns:
+      - transformers.AutoModel.from_pretrained
+      - transformers.AutoModelForCausalLM.from_pretrained
+      - transformers.AutoModelForSequenceClassification.from_pretrained
+      - transformers.AutoTokenizer.from_pretrained
+      - transformers.AutoConfig.from_pretrained
+    # huggingface_hub.hf_hub_download deliberately does NOT belong here: it has
+    # no trust_remote_code parameter, so this rule -- which fires unless
+    # trust_remote_code=False is passed -- matched every single call to it,
+    # including plain JSON index fetches. It is still covered by the CWE-829
+    # unpinned-revision rule below, which is the correct model for a download.
+    dangerous_args: []
+    dangerous_keywords: [trust_remote_code]
+    configuration_sink: true
+    safe_keyword_values:
+      trust_remote_code: [false]
+
+  - cwe: CWE-829
+    category: unpinned_model_weights
+    severity: MEDIUM
+    fqns:
+      - transformers.AutoModel.from_pretrained
+      - transformers.AutoModelForCausalLM.from_pretrained
+      - transformers.AutoModelForSequenceClassification.from_pretrained
+      - transformers.AutoModelForSeq2SeqLM.from_pretrained
+      - transformers.AutoModelForMaskedLM.from_pretrained
+      - transformers.AutoModelForTokenClassification.from_pretrained
+      - transformers.AutoModelForQuestionAnswering.from_pretrained
+      - transformers.AutoModelForImageClassification.from_pretrained
+      - transformers.AutoModelForVision2Seq.from_pretrained
+      - transformers.AutoTokenizer.from_pretrained
+      - transformers.AutoConfig.from_pretrained
+      - transformers.PreTrainedModel.from_pretrained
+      - transformers.pipeline
+      - diffusers.DiffusionPipeline.from_pretrained
+      - diffusers.StableDiffusionPipeline.from_pretrained
+      - diffusers.AutoPipelineForText2Image.from_pretrained
+      - huggingface_hub.hf_hub_download
+      - huggingface_hub.snapshot_download
+      - timm.create_model
+      - sentence_transformers.SentenceTransformer
+      - open_clip.create_model_and_transforms
+    dangerous_args: []
+    dangerous_keywords: [revision]
+    configuration_sink: true
+    requires_pinned_revision: true

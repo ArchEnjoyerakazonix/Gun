@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE22-14",
+  "cwe": "CWE-22",
+  "name": "os.path.join Safe Basename",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "import os\nf = os.path.basename(request.args['f'])\nopen(os.path.join('/tmp', f), 'r')"
+}

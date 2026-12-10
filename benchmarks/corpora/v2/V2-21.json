@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-21",
+  "cwe": "CWE-78",
+  "name": "4-hop Command Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "def r4(w):\n os.system(w)\ndef r3(z):\n r4(z)\ndef r2(y):\n r3(y)\ndef r1(x):\n r2(x)\ndef h():\n cmd = request.args['c']; r1(cmd)"
+}

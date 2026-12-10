@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE22-16",
+  "cwe": "CWE-22",
+  "name": "Sys Argv Path Traversal",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "import sys\nf = sys.argv[1]\nopen('/tmp/' + f, 'r')"
+}

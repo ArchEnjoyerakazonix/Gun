@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE78-07",
+  "cwe": "CWE-78",
+  "name": "Alias Command Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "x = request.args['c']\ny = x\nz = y\nos.system(z)"
+}

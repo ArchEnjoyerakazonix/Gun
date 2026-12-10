@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE89-06",
+  "cwe": "CWE-89",
+  "name": "2-hop Parameterized Tuple Safe",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "def q2(y):\n cursor.execute('SELECT * FROM users WHERE name = ?', (y,))\ndef q1(x):\n q2(x)\ndef h():\n u = request.form['u']; q1(u)"
+}

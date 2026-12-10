@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-20",
+  "cwe": "CWE-22",
+  "name": "Multi-Source Multi-Sink Path & Shell",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "f = request.args['f']\nopen('/tmp/' + f, 'r')\nos.system(f)"
+}

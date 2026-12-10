@@ -1,0 +1,56 @@
+name: stdlib_file_io
+version: "1.0.0"
+framework: stdlib
+description: "Model pack for Python standard library file streams, tempfiles, and OS paths."
+
+types:
+  io.BytesIO:
+    doc: "In-memory byte buffer."
+    proven_capabilities:
+      - FILE_LIKE
+
+  io.StringIO:
+    doc: "In-memory string buffer."
+    proven_capabilities:
+      - FILE_LIKE
+
+  io.IOBase:
+    doc: "Base class for stream IO."
+    proven_capabilities:
+      - FILE_LIKE
+
+  tempfile.SpooledTemporaryFile:
+    doc: "Temporary file held in memory until size threshold."
+    proven_capabilities:
+      - FILE_LIKE
+
+  tempfile.NamedTemporaryFile:
+    doc: "Temporary file on disk."
+    proven_capabilities:
+      - FILE_LIKE
+
+  tempfile.TemporaryFile:
+    doc: "Anonymous temporary file."
+    proven_capabilities:
+      - FILE_LIKE
+
+  pathlib.Path:
+    doc: "Filesystem path object."
+    proven_capabilities:
+      - PATH_LIKE
+
+  pathlib.PurePath:
+    doc: "Pure filesystem path object."
+    proven_capabilities:
+      - PATH_LIKE
+
+propagators:
+  - fqn: io.BytesIO
+    from_arg: 0
+    to_result: true
+    wrapper_type: io.BytesIO
+
+  - fqn: io.StringIO
+    from_arg: 0
+    to_result: true
+    wrapper_type: io.StringIO

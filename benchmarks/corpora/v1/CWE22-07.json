@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE22-07",
+  "cwe": "CWE-22",
+  "name": "Alias Path Traversal",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "x = request.args['f']\ny = x\nopen('/tmp/' + y, 'r')"
+}

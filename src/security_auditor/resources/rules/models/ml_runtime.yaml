@@ -1,0 +1,30 @@
+name: ml_runtime
+version: "1.0.0"
+framework: ml_serving
+description: "Model artifact loading and remote model selection in serving runtimes."
+
+sinks:
+  - cwe: CWE-502
+    category: model_deserialization
+    severity: CRITICAL
+    fqns:
+      - vllm.LLM
+      - vllm.engine.arg_utils.AsyncEngineArgs
+      - tritonclient.http.InferenceServerClient
+      - tritonclient.grpc.InferenceServerClient
+      - ollama.Client.generate
+      - ollama.Client.chat
+      - ollama.generate
+      - ollama.chat
+    dangerous_args: [0]
+    dangerous_keywords: [model, model_name, model_path, repository]
+
+  - cwe: CWE-918
+    category: model_server_ssrf
+    severity: HIGH
+    fqns:
+      - tritonclient.http.InferenceServerClient
+      - tritonclient.grpc.InferenceServerClient
+      - ollama.Client
+    dangerous_args: [0]
+    dangerous_keywords: [url, endpoint, host]

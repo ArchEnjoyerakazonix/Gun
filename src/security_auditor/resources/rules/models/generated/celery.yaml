@@ -1,0 +1,20 @@
+name: celery
+version: "0.1.0"
+framework: celery
+description: Auto-synthesized model pack for celery (stub_origin=stub_file, prompt_v1).
+types: {}
+sinks: []
+sources:
+- entrypoint_annotations: [celery.app.task.Task, celery.Celery.task]
+  mark_kind: celery.task_payload
+sanitizers: []
+propagators:
+- fqn: celery.app.task.Task.apply_async
+  from_arg: 0
+  to_result: true
+  wrapper_type: celery.result.AsyncResult
+- fqn: celery.app.task.Task.delay
+  from_arg: 0
+  to_result: true
+  wrapper_type: celery.result.AsyncResult
+predicate_guards: []

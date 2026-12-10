@@ -1,0 +1,8 @@
+{
+  "case_id": "H21-09",
+  "cwe": "CWE-89",
+  "name": "Holdout Logger Benign Safe",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "u = request.form['u']\nlogger.info(u)"
+}

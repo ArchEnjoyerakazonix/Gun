@@ -1,0 +1,8 @@
+{
+  "case_id": "V22-S49",
+  "cwe": "CWE-89",
+  "name": "Safe SQL Tuple Parameterized Noise 49",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "u = request.form.get('u', '')\ncursor.execute('SELECT * FROM users WHERE id = ?', (u,))"
+}

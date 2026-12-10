@@ -1,0 +1,20 @@
+{
+  "package": "httpx",
+  "package_version": "0.28.1",
+  "stub_origin": "stub_file",
+  "stub_hash": "1d037c5ccf2a0605324067fca68a39926b9fbea87b715ca6c67fc238dc9b2ff7",
+  "recipe_path": null,
+  "recipe_hash": null,
+  "llm_backend": "null",
+  "prompt_version": "1",
+  "gate_warnings": [
+    "A2 WARN: FQN 'httpx.delete' уже объявлен в builtin-пакете (двойная регистрация при совместной загрузке).",
+    "A2 WARN: FQN 'httpx.get' уже объявлен в builtin-пакете (двойная регистрация при совместной загрузке).",
+    "A2 WARN: tail-overlap 'httpx.head' с builtin (хвост 'head', CWE совпадает: ['CWE-918']) — допустимо, на ревью.",
+    "A2 WARN: tail-overlap 'httpx.options' с builtin (хвост 'options', CWE совпадает: ['CWE-918']) — допустимо, на ревью.",
+    "A2 WARN: FQN 'httpx.patch' уже объявлен в builtin-пакете (двойная регистрация при совместной загрузке).",
+    "A2 WARN: FQN 'httpx.post' уже объявлен в builtin-пакете (двойная регистрация при совместной загрузке).",
+    "A2 WARN: FQN 'httpx.put' уже объявлен в builtin-пакете (двойная регистрация при совместной загрузке).",
+    "A2 WARN: FQN 'httpx.request' уже объявлен в builtin-пакете (двойная регистрация при совместной загрузке)."
+  ]
+}

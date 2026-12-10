@@ -1,0 +1,8 @@
+{
+  "case_id": "V22-V02",
+  "cwe": "CWE-78",
+  "name": "CWE-78 Subprocess Popen Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "cmd = request.form['cmd']\nsubprocess.Popen(cmd, shell=True)"
+}

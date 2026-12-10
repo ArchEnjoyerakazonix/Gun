@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE22-01",
+  "cwe": "CWE-22",
+  "name": "Direct Path Traversal",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "f = request.args['f']\nopen('/tmp/' + f, 'r')"
+}

@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-19",
+  "cwe": "CWE-89",
+  "name": "Multi-Sink SQL & Command Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "u = request.form['u']\ncursor.execute('SELECT * FROM users WHERE name = ' + u)\nos.system(u)"
+}

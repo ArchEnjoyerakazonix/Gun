@@ -1,0 +1,89 @@
+name: http_clients
+version: "1.0.0"
+framework: standard
+description: "Model pack for HTTP clients (requests, httpx, urllib) with exact argument roles."
+
+types:
+  requests.Session:
+    doc: "requests client Session."
+    methods:
+      request:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [1]
+        dangerous_keywords: [url]
+      get:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [url]
+      post:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [url]
+
+  httpx.Client:
+    doc: "httpx synchronous Client."
+    methods:
+      request:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [1]
+        dangerous_keywords: [url]
+      get:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [url]
+      post:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [url]
+
+  httpx.AsyncClient:
+    doc: "httpx asynchronous Client."
+    methods:
+      request:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [1]
+        dangerous_keywords: [url]
+      get:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [url]
+
+sinks:
+  - cwe: CWE-918
+    category: ssrf
+    severity: HIGH
+    fqns:
+      - requests.request
+      - httpx.request
+    dangerous_args: [1]
+    dangerous_keywords: [url, uri]
+
+  - cwe: CWE-918
+    category: ssrf
+    severity: HIGH
+    fqns:
+      - requests.get
+      - requests.post
+      - requests.put
+      - requests.patch
+      - requests.delete
+      - requests.head
+      - requests.options
+      - httpx.get
+      - httpx.post
+      - httpx.put
+      - httpx.patch
+      - httpx.delete
+      - urllib.request.urlopen
+      - urllib.request.urlretrieve
+      - urllib.request.Request
+    dangerous_args: [0]
+    dangerous_keywords: [url, uri]

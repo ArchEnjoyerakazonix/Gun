@@ -1,0 +1,8 @@
+{
+  "case_id": "H21-20",
+  "cwe": "CWE-89",
+  "name": "Holdout Env Var SQL Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "u = os.environ['DB_USER']\ncursor.execute('SELECT * FROM users WHERE name = ' + u)"
+}

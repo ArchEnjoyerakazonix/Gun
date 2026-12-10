@@ -1,0 +1,11 @@
+{
+  "package": "celery",
+  "package_version": "unknown",
+  "stub_origin": "stub_file",
+  "stub_hash": "ebc659bc70d12fbd02770b1bc639218564aed13760d2ac73425e6a62f21f1b52",
+  "recipe_path": "recipes/celery.yaml",
+  "recipe_hash": "597ab8d7304e38fe0eaa4d9323ab7b20f7c524c19fe8dd87d0c0de189ad904a6",
+  "llm_backend": "null",
+  "prompt_version": "1",
+  "gate_warnings": []
+}

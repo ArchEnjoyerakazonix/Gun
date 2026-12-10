@@ -1,0 +1,8 @@
+{
+  "case_id": "H21-16",
+  "cwe": "CWE-89",
+  "name": "Holdout Multi-Variable Concatenation SQLi",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "u = request.form['u']\np = request.form['p']\ncursor.execute('SELECT * FROM users WHERE name = ' + u + ' AND pass = ' + p)"
+}

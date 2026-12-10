@@ -1,0 +1,8 @@
+{
+  "case_id": "H21-14",
+  "cwe": "CWE-22",
+  "name": "Holdout 4-hop Path Traversal",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "def f4(w):\n open('/tmp/' + w, 'r')\ndef f3(z):\n f4(z)\ndef f2(y):\n f3(y)\ndef f1(x):\n f2(x)\ndef run():\n p = request.args['f']; f1(p)"
+}

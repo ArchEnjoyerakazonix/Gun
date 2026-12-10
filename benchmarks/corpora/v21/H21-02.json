@@ -1,0 +1,8 @@
+{
+  "case_id": "H21-02",
+  "cwe": "CWE-78",
+  "name": "Holdout Direct Safe shlex.quote",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "import shlex\ncmd = shlex.quote(request.args['c'])\nos.system(cmd)"
+}

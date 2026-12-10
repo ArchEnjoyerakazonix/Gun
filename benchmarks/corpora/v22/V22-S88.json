@@ -1,0 +1,8 @@
+{
+  "case_id": "V22-S88",
+  "cwe": "CWE-22",
+  "name": "Safe Path Basename Noise 88",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "import os\nf = os.path.basename(request.args.get('f', ''))\nopen('/tmp/' + f, 'r')"
+}

@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE89-09",
+  "cwe": "CWE-89",
+  "name": "Formatted F-String SQL Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "u = request.form['u']\ncursor.execute(f'SELECT * FROM users WHERE name = {u}')"
+}

@@ -1,0 +1,8 @@
+{
+  "case_id": "H21-12",
+  "cwe": "CWE-89",
+  "name": "Holdout 5-hop SQL Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "def q5(v):\n cursor.execute('SELECT * FROM users WHERE name = ' + v)\ndef q4(w):\n q5(w)\ndef q3(z):\n q4(z)\ndef q2(y):\n q3(y)\ndef q1(x):\n q2(x)\ndef run():\n u = request.form['u']; q1(u)"
+}

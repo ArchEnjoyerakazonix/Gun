@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-27",
+  "cwe": "CWE-78",
+  "name": "Multi-Variable String Concatenation Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "a = request.args['a']\nb = ' --flag '\nos.system(a + b)"
+}

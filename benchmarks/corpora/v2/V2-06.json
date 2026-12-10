@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-06",
+  "cwe": "CWE-22",
+  "name": "Object Field Safe Basename",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "import os\nclass Obj: pass\no = Obj()\no.f = os.path.basename(request.args['f'])\nopen('/tmp/' + o.f, 'r')"
+}

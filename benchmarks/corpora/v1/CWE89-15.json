@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE89-15",
+  "cwe": "CWE-89",
+  "name": "Request Body Parameterized Safe",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "u = request.json['u']\ncursor.execute('SELECT * FROM users WHERE name = ?', (u,))"
+}

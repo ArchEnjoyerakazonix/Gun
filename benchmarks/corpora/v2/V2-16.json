@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-16",
+  "cwe": "CWE-89",
+  "name": "Custom Hash Transformation",
+  "is_vulnerable": false,
+  "expected_verdict": "UNCERTAIN",
+  "code": "u = request.form['u']\nval = custom_sha256(u)\ncursor.execute('SELECT * FROM users WHERE hash = ' + val)"
+}

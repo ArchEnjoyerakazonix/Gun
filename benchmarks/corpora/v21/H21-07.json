@@ -1,0 +1,8 @@
+{
+  "case_id": "H21-07",
+  "cwe": "CWE-78",
+  "name": "Holdout Unreachable Branch Safe",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "cmd = request.args['c']\nif False:\n os.system(cmd)"
+}

@@ -1,0 +1,72 @@
+name: archive_file_io
+version: "1.1.0"
+framework: python_filesystem
+description: "Archive extraction and arbitrary file write sinks."
+
+types:
+  tarfile.TarFile:
+    methods:
+      extractall:
+        is_sink: true
+        cwe: CWE-22
+        dangerous_args: [0]
+        dangerous_keywords: [path, members]
+        safe_keyword_values:
+          filter: ["data", "'data'"]
+      extract:
+        is_sink: true
+        cwe: CWE-22
+        dangerous_args: [0]
+        dangerous_keywords: [member, path]
+        safe_keyword_values:
+          filter: ["data", "'data'"]
+  zipfile.ZipFile:
+    methods:
+      extractall:
+        is_sink: true
+        cwe: CWE-22
+        dangerous_args: [0]
+        dangerous_keywords: [path, members]
+      extract:
+        is_sink: true
+        cwe: CWE-22
+        dangerous_args: [0]
+        dangerous_keywords: [member, path]
+
+sinks:
+  - cwe: CWE-22
+    category: archive_path_traversal
+    severity: CRITICAL
+    fqns:
+      - tarfile.TarFile.extractall
+      - tarfile.extractall
+      - tarfile.TarFile.extract
+      - tarfile.extract
+    dangerous_args: [0]
+    dangerous_keywords: [path, member, members]
+    safe_keyword_values:
+      filter: ["data", "'data'"]
+
+  - cwe: CWE-22
+    category: archive_path_traversal
+    severity: CRITICAL
+    fqns:
+      - zipfile.ZipFile.extractall
+      - zipfile.extractall
+      - zipfile.ZipFile.extract
+      - zipfile.extract
+    dangerous_args: [0]
+    dangerous_keywords: [path, member, members]
+
+  - cwe: CWE-23
+    category: arbitrary_file_overwrite
+    severity: HIGH
+    fqns:
+      - pathlib.Path.write_text
+      - pathlib.Path.write_bytes
+      - shutil.copyfile
+      - shutil.copy
+      - shutil.move
+      - os.replace
+    dangerous_args: [0]
+    dangerous_keywords: [dst, destination, path]

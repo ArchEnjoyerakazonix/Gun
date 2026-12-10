@@ -1,0 +1,46 @@
+name: redis
+version: "0.1.0"
+framework: redis
+description: Auto-synthesized model pack for redis (stub_origin=stub_file, prompt_v1).
+types:
+  redis.Redis:
+    methods:
+      eval:
+        is_sink: true
+        cwe: CWE-94
+        dangerous_args: [0]
+        dangerous_keywords: [script]
+      evalsha:
+        is_sink: true
+        cwe: CWE-94
+        dangerous_args: [0]
+        dangerous_keywords: [sha]
+  redis.asyncio.Redis:
+    methods:
+      eval:
+        is_sink: true
+        cwe: CWE-94
+        dangerous_args: [0]
+        dangerous_keywords: [script]
+      evalsha:
+        is_sink: true
+        cwe: CWE-94
+        dangerous_args: [0]
+        dangerous_keywords: [sha]
+sinks: []
+sources: []
+sanitizers: []
+propagators:
+- fqn: redis.Redis.set
+  from_arg: 1
+  to_result: false
+- fqn: redis.Redis.get
+  from_arg: 0
+  to_result: true
+- fqn: redis.asyncio.Redis.set
+  from_arg: 1
+  to_result: false
+- fqn: redis.asyncio.Redis.get
+  from_arg: 0
+  to_result: true
+predicate_guards: []

@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE78-14",
+  "cwe": "CWE-78",
+  "name": "Ambiguous Flow Custom Sanitizer",
+  "is_vulnerable": false,
+  "expected_verdict": "UNCERTAIN",
+  "code": "x = request.args['c']\ny = custom_clean(x)\nos.system(y)"
+}

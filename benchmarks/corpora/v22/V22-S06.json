@@ -1,0 +1,8 @@
+{
+  "case_id": "V22-S06",
+  "cwe": "CWE-78",
+  "name": "Safe Command Constant/Quoted Noise 6",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "import shlex, os\n# Benign noise script 6\ncmd = 'ls -la /tmp'\nos.system(cmd)"
+}

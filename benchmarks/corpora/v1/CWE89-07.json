@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE89-07",
+  "cwe": "CWE-89",
+  "name": "Alias SQL Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "x = request.form['u']\ny = x\ncursor.execute('SELECT * FROM users WHERE name = ' + y)"
+}

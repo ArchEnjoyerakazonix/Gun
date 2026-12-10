@@ -1,0 +1,101 @@
+name: aiohttp
+version: "1.0.0"
+framework: aiohttp
+description: "Model pack for aiohttp web server requests, query/post readers, and ClientSession sinks."
+
+types:
+  aiohttp.web.Request:
+    doc: "aiohttp server Request."
+    attributes:
+      query:
+        type: multidict.MultiDictProxy
+        source: aiohttp.request.query
+      headers:
+        type: multidict.CIMultiDictProxy
+        source: aiohttp.request.headers
+      cookies:
+        type: dict
+        source: aiohttp.request.cookies
+      match_info:
+        type: dict
+        source: aiohttp.request.match_info
+    methods:
+      json:
+        is_source: true
+        source_kind: aiohttp.request.json
+      post:
+        is_source: true
+        source_kind: aiohttp.request.post
+      text:
+        is_source: true
+        source_kind: aiohttp.request.text
+      read:
+        is_source: true
+        source_kind: aiohttp.request.read
+
+  aiohttp.web_request.Request:
+    doc: "aiohttp internal web request alias."
+    attributes:
+      query:
+        type: multidict.MultiDictProxy
+        source: aiohttp.request.query
+      headers:
+        type: multidict.CIMultiDictProxy
+        source: aiohttp.request.headers
+      cookies:
+        type: dict
+        source: aiohttp.request.cookies
+      match_info:
+        type: dict
+        source: aiohttp.request.match_info
+
+  aiohttp.ClientSession:
+    doc: "aiohttp async HTTP client session."
+    methods:
+      request:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [1]
+        dangerous_keywords: [url, str_or_url]
+      get:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [url, str_or_url]
+      post:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [url, str_or_url]
+      put:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [url, str_or_url]
+      delete:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [url, str_or_url]
+
+sinks:
+  - cwe: CWE-918
+    category: ssrf
+    severity: HIGH
+    fqns:
+      - aiohttp.request
+      - aiohttp.ClientSession.request
+      - aiohttp.ClientSession.get
+      - aiohttp.ClientSession.post
+      - aiohttp.ClientSession.put
+      - aiohttp.ClientSession.delete
+    dangerous_args: [0]
+    dangerous_keywords: [url, str_or_url]
+
+sources:
+  - entrypoint_annotations:
+      - aiohttp.web.Request
+      - aiohttp.web_request.Request
+      - web.Request
+      - Request
+    mark_kind: aiohttp.request

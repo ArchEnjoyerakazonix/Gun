@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE89-08",
+  "cwe": "CWE-89",
+  "name": "Alias Parameterized Tuple Safe",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "x = request.form['u']\ny = x\ncursor.execute('SELECT * FROM users WHERE name = ?', (y,))"
+}

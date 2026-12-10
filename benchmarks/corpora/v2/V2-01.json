@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-01",
+  "cwe": "CWE-78",
+  "name": "Dict Field Taint Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "data = {'cmd': request.args['c']}\nos.system(data['cmd'])"
+}

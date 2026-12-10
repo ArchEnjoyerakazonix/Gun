@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-05",
+  "cwe": "CWE-22",
+  "name": "Object Field Path Traversal",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "class Obj: pass\no = Obj()\no.f = request.args['f']\nopen('/tmp/' + o.f, 'r')"
+}

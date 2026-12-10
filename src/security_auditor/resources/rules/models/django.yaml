@@ -1,0 +1,108 @@
+name: django
+version: "1.0.0"
+framework: Django
+description: "Model pack for Django HTTP requests, ORM querysets, uploads, redirects, and url validation guards."
+
+types:
+  django.http.HttpRequest:
+    doc: "Django HTTP Request wrapper."
+    attributes:
+      GET:
+        type: django.http.request.QueryDict
+        source: django.request.GET
+      POST:
+        type: django.http.request.QueryDict
+        source: django.request.POST
+      COOKIES:
+        type: dict
+        source: django.request.COOKIES
+      META:
+        type: dict
+        source: django.request.META
+      headers:
+        type: django.http.request.HttpHeaders
+        source: django.request.headers
+      FILES:
+        type: django.utils.datastructures.MultiValueDict
+        element_type: django.core.files.uploadedfile.UploadedFile
+        source: django.request.FILES
+      body:
+        type: bytes
+        source: django.request.body
+
+  django.core.files.uploadedfile.UploadedFile:
+    doc: "In-memory or temporary uploaded file stream."
+    proven_capabilities:
+      - FILE_LIKE
+
+  django.core.files.uploadedfile.InMemoryUploadedFile:
+    doc: "In-memory uploaded file stream."
+    proven_capabilities:
+      - FILE_LIKE
+
+  django.core.files.uploadedfile.TemporaryUploadedFile:
+    doc: "Temporary uploaded file stream."
+    proven_capabilities:
+      - FILE_LIKE
+
+  django.db.models.query.QuerySet:
+    doc: "Django ORM QuerySet."
+    methods:
+      raw:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [raw_query, sql]
+      extra:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: []
+        dangerous_keywords: [where, tables, select]
+
+sinks:
+  - cwe: CWE-89
+    category: sql_injection
+    severity: HIGH
+    fqns:
+      - django.db.models.query.QuerySet.raw
+      - django.db.models.expressions.RawSQL
+      - django.db.connection.cursor.execute
+    dangerous_args: [0]
+    dangerous_keywords: [raw_query, sql, query]
+
+  - cwe: CWE-601
+    category: open_redirect
+    severity: MEDIUM
+    fqns:
+      - django.shortcuts.redirect
+      - django.http.HttpResponseRedirect
+      - django.http.response.HttpResponseRedirect
+    dangerous_args: [0]
+    dangerous_keywords: [to, redirect_to, url]
+
+sources:
+  - entrypoint_annotations:
+      - django.http.HttpRequest
+      - HttpRequest
+      - django.http.request.HttpRequest
+    entrypoint_names:
+      - request
+      - req
+    mark_kind: django.request
+
+predicate_guards:
+  - fqn: django.utils.http.url_has_allowed_host_and_scheme
+    constraint: REDIRECT_TARGET_HOST_ALLOWED
+    target_arg_pos: 0
+    target_kwarg: url
+    allowlist_arg_pos: 1
+    allowlist_kwarg: allowed_hosts
+    allows_ssrf_when_concrete: true
+
+  - fqn: django.utils.http.is_safe_url
+    constraint: REDIRECT_TARGET_HOST_ALLOWED
+    target_arg_pos: 0
+    target_kwarg: url
+    allowlist_arg_pos: 1
+    allowlist_kwarg: allowed_hosts
+    allows_ssrf_when_concrete: true

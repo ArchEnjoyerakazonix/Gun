@@ -1,0 +1,11 @@
+{
+  "package": "sqlalchemy",
+  "package_version": "unknown",
+  "stub_origin": "stub_file",
+  "stub_hash": "6fc6083cc301cac91bcc58b249006f4f11746a5f66809bc35e53871f7a2dbe0d",
+  "recipe_path": "recipes/sqlalchemy.yaml",
+  "recipe_hash": "9be6d62062439eb75c0fe698ba5a35cd5bdd6749a39fc145323eabe8a95e0413",
+  "llm_backend": "null",
+  "prompt_version": "1",
+  "gate_warnings": []
+}

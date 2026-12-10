@@ -1,0 +1,53 @@
+from security_auditor.config import CORPUS_V1_DIR, CORPUS_V2_DIR, CORPUS_V21_DIR, CORPUS_V22_DIR, CORPUS_CVE_DIR, DATABASE_PATH, DEFAULT_DATA_DIR
+import os
+import json
+import time
+from security_auditor.normalization.normalize_advisory import SecurityCase, EvidenceStatus, init_normalized_security_db
+
+GHSA_RAW_FEEDS = [
+    {
+        "id": "GHSA-py-cmd-001",
+        "cve_id": "CVE-2024-8888",
+        "summary": "OS Command Injection in Flask via request.args",
+        "severity": "CRITICAL",
+        "cwes": ["CWE-78"],
+        "package": {"ecosystem": "pip", "name": "flask"}
+    }
+]
+
+def run_ghsa_ingestion(raw_out_dir: Optional[str] = None):
+    out_dir = Path(raw_out_dir) if raw_out_dir else (DEFAULT_DATA_DIR / "raw" / "ghsa")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    raw_path = out_dir / "ghsa_sample.json"
+    
+    with open(raw_path, "w") as f:
+        json.dump(GHSA_RAW_FEEDS, f, indent=2)
+    print(f"  • Raw GHSA Snapshot saved to: {raw_path}")
+
+    conn = init_normalized_security_db()
+    count = 0
+    for item in GHSA_RAW_FEEDS:
+        cid = item["cve_id"]
+        ghsa_id = item["id"]
+        sc = SecurityCase(
+            case_id=f"SEC-CASE-{cid}", # Deduplicates with NVD!
+            identifiers={"cve": cid, "ghsa": ghsa_id, "cwe": item["cwes"]},
+            severity=item["severity"],
+            cisa_kev_listed=False,
+            evidence_status=EvidenceStatus.CONFIRMED,
+            affected_ecosystems=["python"],
+            affected_packages=[item["package"]["name"]],
+            vulnerable_revisions=[],
+            fixed_revisions=[],
+            sources=[{"kind": "source", "language": "python", "symbol": "flask.Request.args", "confidence": 0.99}],
+            sinks=[{"kind": "sink", "language": "python", "symbol": "os.system", "confidence": 0.99}],
+            security_diffs=[],
+            provenance={"source": "GHSA", "ingested_at": time.strftime("%Y-%m-%dT%H:%M:%SZ")}
+        )
+        sc.save_to_db(conn)
+        count += 1
+    print(f"  • Ingested and Merged/Deduplicated {count} GHSA entries into security_cases.sqlite!")
+
+if __name__ == "__main__":
+    print("=== 📥 INGESTING GHSA ADVISORIES ===")
+    run_ghsa_ingestion()

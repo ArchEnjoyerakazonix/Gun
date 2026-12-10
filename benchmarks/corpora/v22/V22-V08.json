@@ -1,0 +1,8 @@
+{
+  "case_id": "V22-V08",
+  "cwe": "CWE-78",
+  "name": "CWE-78 Class Self Attribute Command Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "class App:\n def run(self):\n  self.c = request.args['c']\n  os.system(self.c)"
+}

@@ -1,0 +1,70 @@
+name: fastapi_starlette
+version: "1.0.0"
+framework: FastAPI
+description: "Model pack for FastAPI, Starlette requests, UploadFile, and response sinks."
+
+types:
+  fastapi.Request:
+    doc: "FastAPI / Starlette Request."
+    attributes:
+      query_params:
+        type: starlette.datastructures.QueryParams
+        source: fastapi.request.query_params
+      headers:
+        type: starlette.datastructures.Headers
+        source: fastapi.request.headers
+      cookies:
+        type: dict
+        source: fastapi.request.cookies
+
+  starlette.requests.Request:
+    doc: "Starlette Request."
+    attributes:
+      query_params:
+        type: starlette.datastructures.QueryParams
+        source: starlette.request.query_params
+
+  fastapi.UploadFile:
+    doc: "FastAPI async uploaded file wrapper."
+    proven_capabilities:
+      - FILE_LIKE
+    attributes:
+      file:
+        type: tempfile.SpooledTemporaryFile
+        element_type: bytes
+      filename:
+        type: str
+        proven_capabilities:
+          - PATH_LIKE
+
+  starlette.datastructures.UploadFile:
+    doc: "Starlette UploadFile wrapper."
+    proven_capabilities:
+      - FILE_LIKE
+
+sinks:
+  - cwe: CWE-601
+    category: open_redirect
+    severity: MEDIUM
+    fqns:
+      - starlette.responses.RedirectResponse
+      - fastapi.responses.RedirectResponse
+    dangerous_args: [0]
+    dangerous_keywords: [url]
+
+  - cwe: CWE-22
+    category: path_traversal
+    severity: HIGH
+    fqns:
+      - starlette.responses.FileResponse
+      - fastapi.responses.FileResponse
+    dangerous_args: [0]
+    dangerous_keywords: [path]
+
+sources:
+  - entrypoint_annotations:
+      - fastapi.Request
+      - starlette.requests.Request
+      - fastapi.UploadFile
+      - starlette.datastructures.UploadFile
+    mark_kind: fastapi.request

@@ -1,0 +1,8 @@
+{
+  "case_id": "H21-11",
+  "cwe": "CWE-78",
+  "name": "Holdout 4-hop Safe shlex.quote",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "import shlex\ndef h4(w):\n os.system(w)\ndef h3(z):\n h4(z)\ndef h2(y):\n h3(y)\ndef h1(x):\n h2(x)\ndef run():\n cmd = shlex.quote(request.args['c']); h1(cmd)"
+}

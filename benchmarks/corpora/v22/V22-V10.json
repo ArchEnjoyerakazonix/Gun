@@ -1,0 +1,8 @@
+{
+  "case_id": "V22-V10",
+  "cwe": "CWE-22",
+  "name": "CWE-22 Object Attribute Path Traversal",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "class Item: pass\ni = Item()\ni.p = request.args['f']\nopen('/tmp/' + i.p, 'r')"
+}

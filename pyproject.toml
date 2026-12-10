@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gun"
+version = "1.0.0"
+description = "GUN: Python security analysis with reproducible benchmarks"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+requires-python = ">=3.10"
+authors = [{name = "ArchEnjoyerakazonix"}]
+dependencies = ["PyYAML>=6.0", "requests>=2.28", "tabulate>=0.9"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+]
+
+[project.optional-dependencies]
+tui = ["rich>=13"]
+native = ["tree-sitter>=0.22", "tree-sitter-cpp>=0.22"]
+dev = ["pytest>=8", "build>=1", "twine>=6", "pip-audit>=2.7", "rich>=13", "tree-sitter>=0.22", "tree-sitter-cpp>=0.22"]
+baselines = ["bandit>=1.7.5", "semgrep>=1.0"]
+
+[project.scripts]
+gun = "security_auditor.scan:main"
+gun-cli = "security_auditor.scan:main"
+gun-tui = "security_auditor.tui:main"
+gun-benchmark = "security_auditor.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["security_auditor*"]
+
+[tool.setuptools.package-data]
+security_auditor = ["resources/**/*.yaml", "resources/**/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--import-mode=importlib"
+markers = ["packaging: tests against an installed distribution"]

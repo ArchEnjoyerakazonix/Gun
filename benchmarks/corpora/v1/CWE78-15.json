@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE78-15",
+  "cwe": "CWE-78",
+  "name": "Env Var Source Command Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "cmd = os.environ['CMD']\nos.system(cmd)"
+}

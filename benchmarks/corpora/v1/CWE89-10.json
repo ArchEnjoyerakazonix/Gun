@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE89-10",
+  "cwe": "CWE-89",
+  "name": "DB Execute Method Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "u = request.form['u']\ndb.execute('SELECT * FROM users WHERE name = ' + u)"
+}

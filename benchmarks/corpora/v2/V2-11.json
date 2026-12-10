@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-11",
+  "cwe": "CWE-78",
+  "name": "Constant String Command Execution (Look-Alike Safe)",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "cmd = 'ls -la /tmp'\nos.system(cmd)"
+}

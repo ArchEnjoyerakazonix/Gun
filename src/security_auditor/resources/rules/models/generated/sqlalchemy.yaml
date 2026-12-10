@@ -1,0 +1,92 @@
+name: sqlalchemy
+version: "0.1.0"
+framework: sqlalchemy
+description: Auto-synthesized model pack for sqlalchemy (stub_origin=stub_file, prompt_v1).
+types:
+  sqlalchemy.AsyncConnection:
+    methods:
+      exec_driver_sql:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [statement]
+      execute:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [statement]
+  sqlalchemy.AsyncSession:
+    methods:
+      execute:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [statement]
+  sqlalchemy.Connection:
+    methods:
+      exec_driver_sql:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [statement]
+      execute:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [statement]
+  sqlalchemy.Session:
+    methods:
+      execute:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [statement]
+  sqlalchemy.engine.Connection:
+    methods:
+      execute:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [statement, clause]
+      exec_driver_sql:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [statement, sql]
+  sqlalchemy.ext.asyncio.AsyncConnection:
+    methods:
+      execute:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [statement, clause]
+      exec_driver_sql:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [statement, sql]
+  sqlalchemy.orm.Session:
+    methods:
+      execute:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [statement, clause]
+  sqlalchemy.ext.asyncio.AsyncSession:
+    methods:
+      execute:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [statement, clause]
+sinks:
+- cwe: CWE-89
+  category: sqli
+  severity: CRITICAL
+  fqns: [sqlalchemy.sql.text, sqlalchemy.text]
+  dangerous_args: [0]
+  dangerous_keywords: [text]
+sources: []
+sanitizers: []
+propagators: []
+predicate_guards: []

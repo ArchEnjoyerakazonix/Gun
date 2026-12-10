@@ -1,0 +1,47 @@
+name: ssti_jinja2
+version: "1.1.0"
+framework: jinja2
+description: "Model pack for Server-Side Template Injection (SSTI) in Jinja2, Mako, and Tornado."
+
+types:
+  jinja2.Environment:
+    doc: "Jinja2 Environment object."
+    methods:
+      from_string:
+        is_sink: true
+        cwe: CWE-94
+        dangerous_args: [0]
+        dangerous_keywords: [source]
+      compile_expression:
+        is_sink: true
+        cwe: CWE-94
+        dangerous_args: [0]
+        dangerous_keywords: [expr, source]
+  jinja2.environment.Environment:
+    doc: "Jinja2 Environment object."
+    methods:
+      from_string:
+        is_sink: true
+        cwe: CWE-94
+        dangerous_args: [0]
+        dangerous_keywords: [source]
+      compile_expression:
+        is_sink: true
+        cwe: CWE-94
+        dangerous_args: [0]
+        dangerous_keywords: [expr, source]
+
+sinks:
+  - cwe: CWE-94
+    category: ssti
+    severity: CRITICAL
+    fqns:
+      - jinja2.Template
+      - jinja2.Environment.from_string
+      - jinja2.environment.Environment.from_string
+      - jinja2.Environment.compile_expression
+      - jinja2.environment.Environment.compile_expression
+      - mako.template.Template
+      - tornado.template.Template
+    dangerous_args: [0]
+    dangerous_keywords: [source, expr, text, template_string]

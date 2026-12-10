@@ -1,0 +1,36 @@
+name: os_exec
+version: "1.1.0"
+framework: python_process
+description: "Command execution APIs, including async subprocess variants."
+
+sinks:
+  - cwe: CWE-78
+    category: command_injection
+    severity: CRITICAL
+    fqns:
+      - os.system
+      - os.popen
+      - pty.spawn
+      - os.posix_spawn
+      - os.spawnv
+      - os.spawnve
+      - os.spawnvp
+      - os.spawnvpe
+      - asyncio.create_subprocess_shell
+      - asyncio.subprocess.create_subprocess_shell
+      - subprocess.run
+      - subprocess.call
+      - subprocess.check_call
+      - subprocess.check_output
+      - subprocess.Popen
+    dangerous_args: [0]
+    dangerous_keywords: [command, args, cmd]
+
+  - cwe: CWE-78
+    category: command_injection
+    severity: CRITICAL
+    fqns:
+      - asyncio.create_subprocess_exec
+      - asyncio.subprocess.create_subprocess_exec
+    dangerous_args: [0]
+    dangerous_keywords: [program]

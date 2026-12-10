@@ -1,0 +1,24 @@
+name: concurrency
+version: "1.0.0"
+framework: python_concurrency
+description: "Explicit taint propagation across common async and executor boundaries."
+
+propagators:
+  - fqn: asyncio.gather
+    from_arg: 0
+    to_result: true
+  - fqn: asyncio.create_task
+    from_arg: 0
+    to_result: true
+  - fqn: asyncio.ensure_future
+    from_arg: 0
+    to_result: true
+  - fqn: concurrent.futures.Executor.submit
+    from_arg: 0
+    to_result: true
+  - fqn: concurrent.futures.ThreadPoolExecutor.submit
+    from_arg: 0
+    to_result: true
+  - fqn: concurrent.futures.ProcessPoolExecutor.submit
+    from_arg: 0
+    to_result: true

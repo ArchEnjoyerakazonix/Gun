@@ -1,0 +1,1 @@
+open('stdin.txt').read()

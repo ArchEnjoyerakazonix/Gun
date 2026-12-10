@@ -1,0 +1,11 @@
+{
+  "package": "redis",
+  "package_version": "unknown",
+  "stub_origin": "stub_file",
+  "stub_hash": "42f02d469fbf0c60ca9512df5deac9aee5a5eda00f7730fe9efadf6c6da6e4c7",
+  "recipe_path": "recipes/redis.yaml",
+  "recipe_hash": "49717b8a1fffd8dcf807028bb9befc7f0325ddb2810ccfbe922235bbd8aea9f6",
+  "llm_backend": "null",
+  "prompt_version": "1",
+  "gate_warnings": []
+}

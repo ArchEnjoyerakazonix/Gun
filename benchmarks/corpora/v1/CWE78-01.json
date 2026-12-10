@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE78-01",
+  "cwe": "CWE-78",
+  "name": "Direct Command Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "cmd = request.args['c']; os.system(cmd)"
+}

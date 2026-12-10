@@ -1,0 +1,34 @@
+name: deserialization_unsafe
+version: "1.2.0"
+framework: serialization
+description: "Model pack for insecure deserialization in pickle, yaml, torch, dill, joblib, jsonpickle, and shelve."
+
+sinks:
+  - cwe: CWE-502
+    category: deserialization
+    severity: CRITICAL
+    fqns:
+      - pickle.loads
+      - pickle.load
+      - _pickle.loads
+      - _pickle.load
+      - cPickle.loads
+      - cPickle.load
+      - yaml.unsafe_load
+      - yaml.unsafe_load_all
+      - yaml.load
+      - yaml.load_all
+      - dill.loads
+      - dill.load
+      - _dill.loads
+      - _dill.load
+      - marshal.loads
+      - marshal.load
+      - joblib.load
+      - jsonpickle.decode
+      - jsonpickle.loads
+      - jsonpickle.unpickler.decode
+      - pandas.read_pickle
+      - shelve.open
+    dangerous_args: [0]
+    dangerous_keywords: [file, f, stream, stream_or_string, data, filename, filepath_or_buffer, path]

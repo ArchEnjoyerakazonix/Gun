@@ -1,0 +1,8 @@
+{
+  "case_id": "V22-V06",
+  "cwe": "CWE-22",
+  "name": "CWE-22 Path Traversal Open Direct",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "f = request.args['f']\nopen('/var/www/uploads/' + f, 'r')"
+}

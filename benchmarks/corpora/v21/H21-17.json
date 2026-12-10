@@ -1,0 +1,8 @@
+{
+  "case_id": "H21-17",
+  "cwe": "CWE-89",
+  "name": "Holdout Multi-Variable Parameterized Safe",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "u = request.form['u']\np = request.form['p']\ncursor.execute('SELECT * FROM users WHERE name = ? AND pass = ?', (u, p))"
+}

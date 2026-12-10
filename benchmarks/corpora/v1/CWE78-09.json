@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE78-09",
+  "cwe": "CWE-78",
+  "name": "Branching Command Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "x = request.args['c']\nif True:\n os.system(x)"
+}

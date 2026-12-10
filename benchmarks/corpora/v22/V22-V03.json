@@ -1,0 +1,8 @@
+{
+  "case_id": "V22-V03",
+  "cwe": "CWE-89",
+  "name": "CWE-89 SQL Injection Concatenation",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "u = request.form['u']\ncursor.execute('SELECT * FROM users WHERE name = ' + u)"
+}

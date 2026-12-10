@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE22-06",
+  "cwe": "CWE-22",
+  "name": "2-hop Safe os.path.basename",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "import os\ndef r2(y):\n open('/tmp/' + y, 'r')\ndef r1(x):\n r2(x)\ndef h():\n f = os.path.basename(request.args['f']); r1(f)"
+}

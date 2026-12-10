@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE22-05",
+  "cwe": "CWE-22",
+  "name": "2-hop Path Traversal",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "def r2(y):\n open('/tmp/' + y, 'r')\ndef r1(x):\n r2(x)\ndef h():\n f = request.args['f']; r1(f)"
+}

@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE78-11",
+  "cwe": "CWE-78",
+  "name": "Print False Positive Test",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "x = request.args['c']\nprint(x)"
+}

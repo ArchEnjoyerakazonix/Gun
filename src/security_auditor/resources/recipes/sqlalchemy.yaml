@@ -1,0 +1,57 @@
+name: sqlalchemy
+version: "1.0.0"
+framework: sqlalchemy
+description: "Evidence-driven recipe for SQLAlchemy (text SQL injection, Connection/Session.execute)."
+
+types:
+  sqlalchemy.engine.Connection:
+    methods:
+      execute:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [statement, clause]
+      exec_driver_sql:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [statement, sql]
+
+  sqlalchemy.ext.asyncio.AsyncConnection:
+    methods:
+      execute:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [statement, clause]
+      exec_driver_sql:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [statement, sql]
+
+  sqlalchemy.orm.Session:
+    methods:
+      execute:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [statement, clause]
+
+  sqlalchemy.ext.asyncio.AsyncSession:
+    methods:
+      execute:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: [0]
+        dangerous_keywords: [statement, clause]
+
+sinks:
+  - cwe: CWE-89
+    category: sqli
+    severity: CRITICAL
+    fqns:
+      - sqlalchemy.text
+      - sqlalchemy.sql.text
+    dangerous_args: [0]
+    dangerous_keywords: [text]

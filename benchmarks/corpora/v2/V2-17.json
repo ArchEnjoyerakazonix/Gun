@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-17",
+  "cwe": "CWE-22",
+  "name": "Custom Path Normalizer",
+  "is_vulnerable": false,
+  "expected_verdict": "UNCERTAIN",
+  "code": "f = request.args['f']\nval = custom_path_sanitize(f)\nopen('/tmp/' + val, 'r')"
+}

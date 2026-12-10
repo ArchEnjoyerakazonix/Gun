@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE22-15",
+  "cwe": "CWE-22",
+  "name": "Env Var Path Traversal",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "f = os.environ['FILE']\nopen('/tmp/' + f, 'r')"
+}

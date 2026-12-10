@@ -1,0 +1,54 @@
+name: boto3
+version: "0.1.0"
+framework: boto3
+description: Auto-synthesized model pack for boto3 (stub_origin=stub_file, prompt_v1).
+types:
+  boto3.BaseClient:
+    methods:
+      download_file:
+        is_sink: true
+        cwe: CWE-22
+        dangerous_args: [2]
+        dangerous_keywords: [Filename]
+      upload_file:
+        is_sink: true
+        cwe: CWE-22
+        dangerous_args: [0]
+        dangerous_keywords: [Filename]
+  boto3.S3Transfer:
+    methods:
+      download_file:
+        is_sink: true
+        cwe: CWE-22
+        dangerous_args: [2]
+        dangerous_keywords: [filename]
+      upload_file:
+        is_sink: true
+        cwe: CWE-22
+        dangerous_args: [0]
+        dangerous_keywords: [filename]
+  botocore.client.BaseClient:
+    methods:
+      download_file:
+        is_sink: true
+        cwe: CWE-22
+        dangerous_args: [2]
+        dangerous_keywords: [Filename, filename]
+  boto3.s3.transfer.S3Transfer:
+    methods:
+      download_file:
+        is_sink: true
+        cwe: CWE-22
+        dangerous_args: [2]
+        dangerous_keywords: [filename, Filename]
+sinks:
+- cwe: CWE-918
+  category: ssrf
+  severity: HIGH
+  fqns: [boto3.client]
+  dangerous_args: []
+  dangerous_keywords: [endpoint_url]
+sources: []
+sanitizers: []
+propagators: []
+predicate_guards: []

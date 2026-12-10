@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-13",
+  "cwe": "CWE-22",
+  "name": "Hardcoded File Path Open (Look-Alike Safe)",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "fpath = '/var/log/syslog'\nopen(fpath, 'r')"
+}

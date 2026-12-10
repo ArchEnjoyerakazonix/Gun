@@ -1,0 +1,28 @@
+name: cryptography
+version: "0.1.0"
+framework: cryptography
+description: Auto-synthesized model pack for cryptography (stub_origin=stub_file, prompt_v1).
+types:
+  cryptography.hazmat.primitives.ciphers.aead.AESGCM:
+    proven_capabilities: [FILE_LIKE]
+  cryptography.hazmat.primitives.ciphers.aead.ChaCha20Poly1305:
+    proven_capabilities: [FILE_LIKE]
+  cryptography.hazmat.primitives.hmac.HMAC:
+    proven_capabilities: [FILE_LIKE]
+sinks: []
+sources: []
+sanitizers: []
+propagators:
+- fqn: cryptography.hazmat.primitives.ciphers.aead.AESGCM.encrypt
+  from_arg: 1
+  to_result: true
+- fqn: cryptography.hazmat.primitives.ciphers.aead.AESGCM.decrypt
+  from_arg: 1
+  to_result: true
+- fqn: cryptography.hazmat.primitives.ciphers.aead.ChaCha20Poly1305.encrypt
+  from_arg: 1
+  to_result: true
+- fqn: cryptography.hazmat.primitives.ciphers.aead.ChaCha20Poly1305.decrypt
+  from_arg: 1
+  to_result: true
+predicate_guards: []

@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-09",
+  "cwe": "CWE-89",
+  "name": "Nested Function Closure Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "def outer():\n u = request.form['u']\n def inner():\n  cursor.execute('SELECT * FROM users WHERE name = ' + u)\n inner()"
+}

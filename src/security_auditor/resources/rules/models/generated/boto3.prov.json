@@ -1,0 +1,11 @@
+{
+  "package": "boto3",
+  "package_version": "unknown",
+  "stub_origin": "stub_file",
+  "stub_hash": "0a8eaa4c200ee027d45477654802998bc0cbc479c68cec97d65e05b0b58833d6",
+  "recipe_path": "recipes/boto3.yaml",
+  "recipe_hash": "b38224f29129c6c9fab5d837de76928803ab1bf4c9f78ae415d9008461c669f3",
+  "llm_backend": "null",
+  "prompt_version": "1",
+  "gate_warnings": []
+}

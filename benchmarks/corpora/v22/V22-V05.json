@@ -1,0 +1,8 @@
+{
+  "case_id": "V22-V05",
+  "cwe": "CWE-89",
+  "name": "CWE-89 SQL Injection Multi-var",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "u = request.form['u']\np = request.form['p']\ncursor.execute('SELECT * FROM users WHERE u = ' + u + ' AND p = ' + p)"
+}

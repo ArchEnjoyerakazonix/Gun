@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-10",
+  "cwe": "CWE-89",
+  "name": "Nested Function Closure Safe",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "def outer():\n u = request.form['u']\n def inner():\n  cursor.execute('SELECT * FROM users WHERE name = ?', (u,))\n inner()"
+}

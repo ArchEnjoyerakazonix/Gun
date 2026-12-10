@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE78-02",
+  "cwe": "CWE-78",
+  "name": "Direct Safe shlex.quote",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "import shlex\ncmd = shlex.quote(request.args['c']); os.system(cmd)"
+}

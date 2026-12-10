@@ -1,0 +1,8 @@
+{
+  "case_id": "H21-08",
+  "cwe": "CWE-78",
+  "name": "Holdout Custom Sanitizer Escalation",
+  "is_vulnerable": false,
+  "expected_verdict": "UNCERTAIN",
+  "code": "cmd = request.args['c']\nval = custom_holdout_clean(cmd)\nos.system(val)"
+}

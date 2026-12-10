@@ -1,0 +1,8 @@
+{
+  "case_id": "H21-18",
+  "cwe": "CWE-22",
+  "name": "Holdout F-String Path Traversal",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "f = request.args['f']\nopen(f'/tmp/{f}', 'r')"
+}

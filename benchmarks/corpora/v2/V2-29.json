@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-29",
+  "cwe": "CWE-89",
+  "name": "SQL Tuple Multi-Parameter Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "u = request.form['u']\np = request.form['p']\ncursor.execute('SELECT * FROM users WHERE name = ' + u + ' AND pass = ' + p)"
+}

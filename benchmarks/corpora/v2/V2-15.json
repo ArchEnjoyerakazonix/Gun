@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-15",
+  "cwe": "CWE-78",
+  "name": "Custom Encoder Transformation",
+  "is_vulnerable": false,
+  "expected_verdict": "UNCERTAIN",
+  "code": "cmd = request.args['c']\nval = custom_b64_encode(cmd)\nos.system(val)"
+}

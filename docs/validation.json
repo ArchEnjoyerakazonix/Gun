@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-10",
+  "platform": "Linux x86_64",
+  "full_test_runs": [
+    {
+      "python": "3.10.21",
+      "command": "python -m pytest -q",
+      "result": "1059 passed, 9 skipped, 4 xfailed, 363 subtests passed in 81.44s (0:01:21)"
+    },
+    {
+      "python": "3.12.13",
+      "command": "python -m pytest -q",
+      "result": "1066 passed, 3 skipped, 4 xfailed, 363 subtests passed in 116.48s (0:01:56)"
+    },
+    {
+      "python": "3.14.10",
+      "command": "python -m pytest -q",
+      "result": "1065 passed, 3 skipped, 4 xfailed, 363 subtests passed in 65.93s (0:01:05)"
+    }
+  ],
+  "installed_wheel_checks": {
+    "result": "8 passed",
+    "cwd": "outside source checkout",
+    "checks": [
+      "module entry points",
+      "console entry points",
+      "packaged models and policy",
+      "source-to-sink scan",
+      "SARIF export",
+      "missing corpus is an error",
+      "noninteractive TUI scan displays findings"
+    ]
+  },
+  "source_distribution_installation": "passed in a separate virtual environment",
+  "secret_scan": {
+    "tool": "Gitleaks 8.30.1",
+    "findings": 0,
+    "exception": "One inline annotation for the synthetic unsigned JWT probe",
+    "scope": "Fresh local Git history and prepared tree"
+  },
+  "dependency_audit": {
+    "tool": "pip-audit",
+    "scope": "currently resolved default runtime dependencies",
+    "known_advisories": 0
+  },
+  "remote_actions": "none; remote CI and publication not performed",
+  "known_limitations": "See limitations.md for the four inherited expected failures and execution boundaries.",
+  "additional_current_packaging_checks": {
+    "Python 3.10.21": "8 passed",
+    "Python 3.14.10": "8 passed"
+  }
+}

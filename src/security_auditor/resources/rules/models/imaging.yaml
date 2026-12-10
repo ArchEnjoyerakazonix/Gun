@@ -1,0 +1,36 @@
+name: imaging
+version: "1.0.0"
+framework: PIL
+description: "Model pack for Pillow / PIL image manipulation, eval sinks, and stream-safe open."
+
+types:
+  PIL.Image.Image:
+    doc: "PIL Image object."
+    methods:
+      save:
+        is_sink: true
+        cwe: CWE-22
+        dangerous_args: [0]
+        dangerous_keywords: [fp]
+
+sinks:
+  - cwe: CWE-22
+    category: path_traversal
+    severity: HIGH
+    fqns:
+      - PIL.Image.open
+      - PIL.ImageFile.open
+      - Image.open
+    dangerous_args: [0]
+    dangerous_keywords: [fp, file]
+    suppress_if_capabilities:
+      - FILE_LIKE
+
+  - cwe: CWE-94
+    category: code_injection
+    severity: HIGH
+    fqns:
+      - PIL.ImageMath.eval
+      - ImageMath.eval
+    dangerous_args: [0]
+    dangerous_keywords: [expression]

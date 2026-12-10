@@ -1,0 +1,8 @@
+{
+  "case_id": "V22-V01",
+  "cwe": "CWE-78",
+  "name": "CWE-78 Command Injection Interprocedural",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "c = request.args['c']\nos.system(c)"
+}

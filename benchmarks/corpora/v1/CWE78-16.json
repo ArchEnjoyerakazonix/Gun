@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE78-16",
+  "cwe": "CWE-78",
+  "name": "Sys Argv Source Command Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "import sys\ncmd = sys.argv[1]\nos.system(cmd)"
+}

@@ -1,0 +1,8 @@
+{
+  "case_id": "H21-01",
+  "cwe": "CWE-78",
+  "name": "Holdout Direct Command Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "cmd = request.args['c']\nos.system(cmd)"
+}

@@ -1,0 +1,8 @@
+{
+  "case_id": "H21-05",
+  "cwe": "CWE-22",
+  "name": "Holdout Object Attribute Path Traversal",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "class Item: pass\ni = Item()\ni.path = request.args['f']\nopen('/tmp/' + i.path, 'r')"
+}

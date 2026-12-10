@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-07",
+  "cwe": "CWE-78",
+  "name": "Try/Except Command Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "try:\n cmd = request.args['c']\n os.system(cmd)\nexcept Exception:\n pass"
+}

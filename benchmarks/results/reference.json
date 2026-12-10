@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "engine": "Reference TaintEngine",
+  "python": "3.12.13",
+  "corpus_sha256": "c2c496aad4914b690d9c665e51247d1c8d2dcdc1905f53a892794524fdb35438",
+  "corpora": [
+    {
+      "corpus": "v1",
+      "cases": 50,
+      "tp": 27,
+      "fp": 3,
+      "tn": 20,
+      "fn": 0,
+      "precision": 90.0,
+      "recall": 100.0,
+      "f1": 94.73684210526316
+    },
+    {
+      "corpus": "v2",
+      "cases": 30,
+      "tp": 13,
+      "fp": 3,
+      "tn": 14,
+      "fn": 0,
+      "precision": 81.25,
+      "recall": 100.0,
+      "f1": 89.65517241379311
+    },
+    {
+      "corpus": "v21",
+      "cases": 20,
+      "tp": 10,
+      "fp": 1,
+      "tn": 9,
+      "fn": 0,
+      "precision": 90.9090909090909,
+      "recall": 100.0,
+      "f1": 95.23809523809523
+    },
+    {
+      "corpus": "v22",
+      "cases": 100,
+      "tp": 10,
+      "fp": 0,
+      "tn": 90,
+      "fn": 0,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1": 100.0
+    },
+    {
+      "corpus": "cve",
+      "cases": 10,
+      "tp": 5,
+      "fp": 0,
+      "tn": 5,
+      "fn": 0,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1": 100.0
+    }
+  ],
+  "scope": "Compact illustrative fixtures; not verified upstream CVE source snapshots"
+}

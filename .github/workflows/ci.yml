@@ -1,0 +1,59 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pytest
+      - run: python -m benchmarks.runners.evaluate --output /tmp/gun-reference.json
+  distribution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check dist/*
+      - name: Test installed wheel outside checkout
+        shell: bash
+        run: |
+          python -m venv /tmp/gun-wheel
+          /tmp/gun-wheel/bin/python -m pip install "$(pwd)/$(ls dist/*.whl)[tui]" pytest
+          mkdir -p /tmp/gun-package-tests
+          cp tests/packaging/test_installed_package.py /tmp/gun-package-tests/
+          cd /tmp/gun-package-tests
+          /tmp/gun-wheel/bin/gun --help
+          /tmp/gun-wheel/bin/gun-cli --help
+          /tmp/gun-wheel/bin/gun-tui --help
+          /tmp/gun-wheel/bin/gun-benchmark --help
+          /tmp/gun-wheel/bin/python -m pytest -q
+      - name: Build wheel from source distribution
+        shell: bash
+        run: |
+          python -m venv /tmp/gun-sdist
+          /tmp/gun-sdist/bin/python -m pip install dist/*.tar.gz
+          cd /tmp
+          /tmp/gun-sdist/bin/gun --help

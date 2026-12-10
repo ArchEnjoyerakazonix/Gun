@@ -1,0 +1,8 @@
+{
+  "case_id": "V2-02",
+  "cwe": "CWE-78",
+  "name": "Dict Field Safe shlex.quote",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "import shlex\ndata = {'cmd': shlex.quote(request.args['c'])}\nos.system(data['cmd'])"
+}

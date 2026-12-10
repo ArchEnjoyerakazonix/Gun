@@ -1,0 +1,1 @@
+"""Installed distribution checks."""

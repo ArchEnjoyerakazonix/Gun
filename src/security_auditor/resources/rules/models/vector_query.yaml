@@ -1,0 +1,45 @@
+name: vector_query
+version: "1.0.0"
+framework: vector_databases
+description: "Untrusted vector-store filters and metadata queries."
+
+types:
+  chromadb.api.models.Collection.Collection:
+    methods:
+      query:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: []
+        dangerous_keywords: [where, where_document, filter]
+      get:
+        is_sink: true
+        cwe: CWE-89
+        dangerous_args: []
+        dangerous_keywords: [where, where_document, filter]
+
+sinks:
+  - cwe: CWE-89
+    category: vector_filter_injection
+    severity: HIGH
+    fqns:
+      - chromadb.api.models.Collection.Collection.query
+      - chromadb.Collection.query
+      - chromadb.api.models.Collection.Collection.get
+      - pinecone.data.index.Index.query
+      - qdrant_client.QdrantClient.search
+      - qdrant_client.QdrantClient.scroll
+      - weaviate.collections.collection.Collection.query.near_text
+      - milvus.MilvusClient.search
+      - lancedb.table.Table.search
+    dangerous_args: []
+    dangerous_keywords: [where, where_document, filter, metadata_filter, query_filter, expr]
+
+  - cwe: CWE-89
+    category: vector_filter_injection
+    severity: HIGH
+    fqns:
+      - chromadb.api.models.Collection.Collection.query
+      - chromadb.Collection.query
+      - pinecone.data.index.Index.query
+      - qdrant_client.QdrantClient.search
+    dangerous_args: [0]

@@ -1,0 +1,8 @@
+{
+  "case_id": "V22-V09",
+  "cwe": "CWE-89",
+  "name": "CWE-89 Class Self Attribute SQL Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "class App:\n def run(self):\n  self.u = request.form['u']\n  cursor.execute('SELECT * FROM users WHERE name = ' + self.u)"
+}

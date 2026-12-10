@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE22-08",
+  "cwe": "CWE-22",
+  "name": "Alias Safe os.path.basename",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "import os\nx = request.args['f']\ny = os.path.basename(x)\nopen('/tmp/' + y, 'r')"
+}

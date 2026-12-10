@@ -1,0 +1,24 @@
+name: xxe_lxml
+version: "1.1.0"
+framework: lxml
+description: "Model pack for XXE (XML External Entity) vulnerabilities via lxml, ElementTree, minidom, pulldom, and sax."
+
+sinks:
+  - cwe: CWE-611
+    category: xxe
+    severity: HIGH
+    fqns:
+      - lxml.etree.parse
+      - lxml.etree.fromstring
+      - xml.etree.ElementTree.parse
+      - xml.etree.ElementTree.fromstring
+      - xml.etree.cElementTree.parse
+      - xml.etree.cElementTree.fromstring
+      - xml.dom.minidom.parse
+      - xml.dom.minidom.parseString
+      - xml.dom.pulldom.parse
+      - xml.dom.pulldom.parseString
+      - xml.sax.parse
+      - xml.sax.parseString
+    dangerous_args: [0]
+    dangerous_keywords: [source, text, xml, string, file, filename_or_file]

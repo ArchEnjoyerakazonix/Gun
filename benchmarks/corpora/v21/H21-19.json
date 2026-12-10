@@ -1,0 +1,8 @@
+{
+  "case_id": "H21-19",
+  "cwe": "CWE-78",
+  "name": "Holdout Subprocess Popen Injection",
+  "is_vulnerable": true,
+  "expected_verdict": "CONFIRMED",
+  "code": "cmd = request.args['c']\nsubprocess.Popen(cmd, shell=True)"
+}

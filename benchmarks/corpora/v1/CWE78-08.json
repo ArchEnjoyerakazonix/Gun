@@ -1,0 +1,8 @@
+{
+  "case_id": "CWE78-08",
+  "cwe": "CWE-78",
+  "name": "Alias Safe shlex.quote",
+  "is_vulnerable": false,
+  "expected_verdict": "REJECTED",
+  "code": "import shlex\nx = request.args['c']\ny = shlex.quote(x)\nz = y\nos.system(z)"
+}
