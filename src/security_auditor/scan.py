@@ -67,6 +67,12 @@ def _index_cpp(target_path):
 
 
 def main():
+    # Windows redirected streams may otherwise use a legacy code page which
+    # cannot encode the help text or status messages.
+    if sys.platform == "win32":
+        for stream in (sys.stdout, sys.stderr):
+            if hasattr(stream, "reconfigure"):
+                stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     parser = argparse.ArgumentParser(
         prog="gun",
         description="GUN — Python security analysis and patch proposals",

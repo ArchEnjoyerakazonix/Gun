@@ -5,6 +5,8 @@ recursive-include tests *.py *.pyi
 recursive-include tools *.py
 recursive-include examples *.py
 recursive-include src/security_auditor/resources *.yaml *.json
+recursive-include src/security_auditor/dashboard/assets *.html *.css *.js *.json
+recursive-include tests/dashboard *.js
 global-exclude *.py[cod]
 recursive-include .github *.yml *.md
 include .gitignore

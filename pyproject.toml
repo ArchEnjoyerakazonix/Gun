@@ -29,6 +29,7 @@ gun = "security_auditor.scan:main"
 gun-cli = "security_auditor.scan:main"
 gun-tui = "security_auditor.tui:main"
 gun-benchmark = "security_auditor.cli:main"
+gun-dashboard = "security_auditor.dashboard.server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -36,6 +37,7 @@ include = ["security_auditor*"]
 
 [tool.setuptools.package-data]
 security_auditor = ["resources/**/*.yaml", "resources/**/*.json"]
+"security_auditor.dashboard" = ["assets/*.html", "assets/*.css", "assets/*.js", "assets/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
