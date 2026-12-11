@@ -57,8 +57,8 @@ The server only listens on this computer. Scans run locally without dependency
 checks or cache; the interface supports cancellation and JSON/SARIF export.
 The folder chooser uses `zenity` on Linux and Windows PowerShell on Windows;
 if unavailable, enter an absolute path instead. Use `gun-dashboard --port 8766`
-to select another port. Windows scanning has been tested under Wine; native
-Windows and its file dialogs still need independent testing.
+to select another port. Windows static scanning and the dashboard server have
+CI smoke coverage; the Windows file dialogs still need a manual test.
 
 In the Windows virtual environment created above, start it with
 `.\.venv\Scripts\gun-dashboard.exe`.
