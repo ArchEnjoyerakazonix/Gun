@@ -9,6 +9,20 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  windows-static-smoke:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e . pytest
+      - run: python -m pytest -q tests/regression/test_platform_static_scan.py
+      - run: python -m pytest -q tests/packaging/test_installed_package.py -k dashboard
+      - run: gun --help
+      - run: gun-dashboard --help
   tests:
     runs-on: ubuntu-latest
     strategy:
@@ -24,6 +38,8 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -e '.[dev]'
       - run: python -m pytest
+      - run: node tests/dashboard/test_dashboard.js
+        if: matrix.python == '3.12'
       - run: python -m benchmarks.runners.evaluate --output /tmp/gun-reference.json
   distribution:
     runs-on: ubuntu-latest
@@ -49,6 +65,7 @@ jobs:
           /tmp/gun-wheel/bin/gun-cli --help
           /tmp/gun-wheel/bin/gun-tui --help
           /tmp/gun-wheel/bin/gun-benchmark --help
+          /tmp/gun-wheel/bin/gun-dashboard --help
           /tmp/gun-wheel/bin/python -m pytest -q
       - name: Build wheel from source distribution
         shell: bash

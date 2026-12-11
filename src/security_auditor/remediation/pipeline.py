@@ -40,7 +40,10 @@ import os
 import shutil
 import subprocess
 import sys
-import resource
+try:
+    import resource
+except ImportError:  # Windows has no POSIX resource limits.
+    resource = None
 import tempfile
 import tokenize
 from dataclasses import dataclass, field
@@ -760,6 +763,8 @@ class PatchVerificationPipeline:
         Defence in depth: bubblewrap confines the filesystem and network,
         rlimits bound CPU, memory, file size and process count.
         """
+        if resource is None or not hasattr(os, "setsid"):
+            raise RuntimeError("Dynamic verification is unavailable: POSIX sandbox limits are required")
         command = list(argv)
         contained = self._bwrap_available()
         if contained:
@@ -779,6 +784,8 @@ class PatchVerificationPipeline:
 
     def sandbox_profile(self) -> Dict[str, Any]:
         """Describe the active isolation posture, for reports and audits."""
+        if resource is None or not hasattr(os, "setsid"):
+            return {"available": False, "reason": "POSIX sandbox limits are unavailable"}
         contained = self._bwrap_available()
         return {
             "container": "bubblewrap" if contained else "none",

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GUN — Report viewer</title><meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="GUN report viewer"><span class="brand-mark">G</span><span>GUN <small>Report viewer</small></span></a>
+  <div class="top-actions"><button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark theme">Dark</button><button class="help-link" id="helpButton">How to use</button><span class="privacy">Local to this browser</span></div>
+</header>
+<main id="top" class="main">
+  <div class="heading-row"><div><h1>Scan report</h1><p class="subtitle">Review findings from a GUN scan.</p></div><div class="head-actions"><button id="demoButton" class="btn secondary">View example</button><label class="btn primary" for="fileInput">Open JSON report <span aria-hidden="true">↗</span></label><input id="fileInput" type="file" accept=".json,application/json" hidden></div></div>
+  <form id="scanForm" class="scan-form"><div class="scan-heading"><div><h2>New scan</h2><p>Choose a Python file or project directory on this computer.</p></div><span class="scan-mode">Static analysis</span></div><div class="scan-controls"><label class="path-field"><span>Absolute path</span><input id="scanPath" name="path" placeholder="/home/you/projects/my-app" autocomplete="off" required></label><button class="btn secondary browse-button" id="browseFolder" type="button">Choose folder</button><button class="btn secondary browse-button" id="browseFile" type="button">Choose file</button><button class="btn primary scan-button" id="scanButton" type="submit">Run scan</button><button class="btn secondary cancel-button" id="cancelButton" type="button" hidden>Cancel scan</button></div><p id="scanStatus" class="scan-status" role="status">Scans run locally without dependency checks or cache.</p></form>
+  <div id="notice" class="notice" role="status" hidden></div>
+  <section class="overview" aria-label="Report overview"><div class="overview-header"><div><span class="section-kicker">Current report</span><h2 id="reportTitle">No report selected</h2></div><div class="report-actions"><div class="report-meta" id="reportMeta">Waiting for a report <span>—</span></div><button class="btn secondary export-button" id="exportJson" type="button" disabled>Export JSON</button><button class="btn secondary export-button" id="exportSarif" type="button" disabled>Export SARIF</button></div></div><div class="stats">
+    <div class="stat stat-total"><span>Findings</span><strong id="totalCount">—</strong><small id="totalHint">No report loaded</small></div>
+    <div class="stat"><span><i class="severity-mark critical"></i> Critical</span><strong id="criticalCount">—</strong><small>Severity</small></div>
+    <div class="stat"><span><i class="severity-mark high"></i> High</span><strong id="highCount">—</strong><small>Severity</small></div>
+    <div class="stat"><span><i class="severity-mark medium"></i> Medium</span><strong id="mediumCount">—</strong><small>Severity</small></div>
+    <div class="stat"><span><i class="severity-mark low"></i> Low / other</span><strong id="lowCount">—</strong><small>Severity</small></div>
+  </div></section>
+  <section class="workspace"><div class="section-heading"><div><h2>Findings <span id="resultCount" class="result-count">0</span></h2><p>Select a finding to see the source, sink and evidence.</p></div></div>
+    <div class="toolbar"><label class="search"><span aria-hidden="true" class="search-symbol">⌕</span><span class="sr-only">Search findings</span><input id="searchInput" placeholder="Search CWE, file or symbol" type="search"></label><label class="filter"><span>Severity</span><select id="severityFilter" aria-label="Filter by severity"><option value="all">All</option><option>CRITICAL</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option><option value="other">Other</option></select></label><label class="filter"><span>Evidence</span><select id="tierFilter" aria-label="Filter by evidence tier"><option value="all">All</option><option value="strict">Strict</option><option value="conditional">Conditional</option><option value="audit">Audit</option><option value="other">Other</option></select></label></div>
+    <div class="review-grid"><div class="finding-list"><div class="list-head"><span>Finding and location</span><span>Severity</span></div><div id="findings" class="findings"><div class="empty"><strong>Nothing to review yet</strong><p>Open a JSON report or load the example to get started.</p></div></div><div class="list-footer"><span id="listFoot">No report loaded</span></div></div>
+      <aside class="detail" aria-label="Finding details"><div class="detail-head"><span>Finding details</span><span id="detailIndex">—</span></div><div id="detailBody" class="detail-empty"><strong>Select a finding</strong><p>Source, sink and evidence will appear here.</p></div></aside></div>
+  </section>
+  <footer>Reports and scans stay on this computer. Findings need human review.</footer>
+</main>
+<dialog id="helpDialog"><div class="dialog-top"><span class="section-kicker">Getting started</span><button id="closeHelp" class="icon-btn" aria-label="Close help">×</button></div><h2>Open a GUN report</h2><p>Generate a JSON report from a terminal, then open it here.</p><pre><code>gun path/to/project --no-sca --json -o findings.json</code></pre><p>GUN may return exit code <strong>1</strong> when findings are present. Both <code>--json</code> and <code>--json-report</code> are supported.</p><p>Reports are read locally in this browser. Findings require human review.</p><button id="helpDone" class="btn primary">Got it</button></dialog>
+<script src="app.js" defer></script>
+</body></html>
