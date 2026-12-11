@@ -1,0 +1,59 @@
+[
+  {
+    "finding_id": "TAINT-PY-001",
+    "cwe": "CWE-78",
+    "severity": "CRITICAL",
+    "source": {
+      "node_id": "TAINT_SOURCE_example",
+      "node_type": "TAINT_SOURCE",
+      "symbol_name": "request.args",
+      "file_path": "examples/vulnerable_app.py",
+      "line_no": 6,
+      "col_no": 0,
+      "end_line_no": 6,
+      "end_col_no": 0,
+      "code_snippet": "request.args['command']"
+    },
+    "sink": {
+      "node_id": "SINK_example",
+      "node_type": "SINK",
+      "symbol_name": "os.system",
+      "file_path": "examples/vulnerable_app.py",
+      "line_no": 6,
+      "col_no": 4,
+      "end_line_no": 6,
+      "end_col_no": 38,
+      "code_snippet": "os.system(request.args['command'])"
+    },
+    "taint_path": [
+      {
+        "step": 1,
+        "location": "examples/vulnerable_app.py:6",
+        "node": "request.args",
+        "kind": "SOURCE"
+      },
+      {
+        "step": 2,
+        "location": "examples/vulnerable_app.py:6",
+        "node": "os.system",
+        "kind": "SINK"
+      }
+    ],
+    "sanitizers_found": [],
+    "confidence": 0.98,
+    "category": "dataflow_vulnerability",
+    "tier": "strict",
+    "evidence": [
+      {
+        "kind": "taint_flow",
+        "source_kind": "request.args",
+        "file": "examples/vulnerable_app.py",
+        "line": 6,
+        "hops": []
+      }
+    ],
+    "fingerprint": "e757856bad5a360fbba83c6dd4f7f0bf",
+    "triage_score": "P0",
+    "priority": "P0"
+  }
+]

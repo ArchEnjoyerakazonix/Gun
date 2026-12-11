@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import urllib.request
 
 from importlib.resources import files
 import pytest
@@ -23,6 +24,43 @@ def test_installed_resources_are_loaded():
     assert {"aiohttp", "os_exec", "deserialization_unsafe"} <= set(reg.packs)
     assert reg.sinks
     assert Policy().is_source_prefix("request.args")
+
+
+@pytest.mark.packaging
+def test_installed_dashboard_serves_assets_and_scans(tmp_path):
+    from security_auditor.dashboard import server
+    assert (server.ROOT / "index.html").is_file()
+    assert (server.ROOT / "app.js").is_file()
+    assert (server.ROOT / "style.css").is_file()
+    target = tmp_path / "example.py"
+    target.write_text("import os\ndef handler(request):\n    os.system(request.args['command'])\n", encoding="utf-8")
+    env = dict(os.environ, PYTHONUNBUFFERED="1")
+    env.pop("PYTHONPATH", None)
+    proc = subprocess.Popen([sys.executable, "-m", "security_auditor.dashboard.server", "--port", "0"],
+                            cwd=tmp_path, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                            text=True, encoding="utf-8")
+    try:
+        import time
+        base = proc.stdout.readline().strip().removeprefix("GUN dashboard: ").rstrip("/")
+        assert base.startswith("http://127.0.0.1:"), base
+        with urllib.request.urlopen(base + "/") as response:
+            assert b"New scan" in response.read()
+        request = urllib.request.Request(base + "/api/scan", data=json.dumps({"path": str(target)}).encode(),
+                                         headers={"Origin": base, "Content-Type": "application/json"})
+        with urllib.request.urlopen(request) as response:
+            job_id = json.load(response)["id"]
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            with urllib.request.urlopen(base + "/api/jobs/" + job_id) as response:
+                job = json.load(response)
+            if job["state"] in ("completed", "failed", "incomplete", "cancelled"):
+                break
+            time.sleep(0.1)
+        assert job["state"] == "completed", job
+        assert any(f["cwe"] == "CWE-78" for f in job["report"]["findings"])
+    finally:
+        proc.terminate()
+        proc.wait(timeout=10)
 
 
 @pytest.mark.packaging

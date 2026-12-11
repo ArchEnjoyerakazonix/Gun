@@ -16,9 +16,10 @@
   are absent. Passing checks does not prove semantic equivalence or complete safety.
 - Dynamic proof execution is opt-in. Container isolation depends on runtime and
   policy; do not equate a generated proof with safe host execution.
-- Linux has been checked locally with Python 3.10, 3.12, and 3.14. Python 3.11
-  and 3.13 are configured in CI but have not been run locally. Windows terminal,
-  resource accounting, and sandbox support are not established.
+- Linux has been checked locally with Python 3.10, 3.12, and 3.14. Windows static
+  scanning has a separate smoke test; terminal behavior and the full test suite
+  still require validation on a native Windows machine. Dynamic patch verification
+  and proof execution are unavailable without POSIX sandbox limits and fail closed.
 - Source syntax must be supported by the running interpreter. Python 3.10 cannot
   parse Python 3.11 exception-group syntax or Python 3.12 type-parameter syntax.
 - If bubblewrap/prlimit are unavailable, the legacy execution profile uses only

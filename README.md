@@ -21,12 +21,47 @@ python -m pip install .
 gun --help
 ```
 
+On Windows, use PowerShell with a standard Python installation (WSL is not
+required):
+
+```powershell
+git clone https://github.com/ArchEnjoyerakazonix/Gun.git
+cd Gun
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\gun.exe --help
+.\.venv\Scripts\gun.exe examples\vulnerable_app.py --no-sca --no-cache
+```
+
+Windows static scanning is covered by a dedicated smoke test, but the isolated
+dynamic verification and proof execution features require POSIX sandbox limits
+and refuse to run on Windows. See [limitations](docs/limitations.md).
+
 For the optional terminal interface:
 
 ```bash
 python -m pip install '.[tui]'
 gun-tui
 ```
+
+## Web dashboard
+
+The dashboard is included in the same installation. Start it with:
+
+```bash
+gun-dashboard
+```
+
+Open http://127.0.0.1:8765/ and choose a Python file or project folder.
+The server only listens on this computer. Scans run locally without dependency
+checks or cache; the interface supports cancellation and JSON/SARIF export.
+The folder chooser uses `zenity` on Linux and Windows PowerShell on Windows;
+if unavailable, enter an absolute path instead. Use `gun-dashboard --port 8766`
+to select another port. Windows scanning has been tested under Wine; native
+Windows and its file dialogs still need independent testing.
+
+In the Windows virtual environment created above, start it with
+`.\.venv\Scripts\gun-dashboard.exe`.
 
 ## Scan
 
