@@ -122,7 +122,7 @@ class HardenedParameterSensitivityValidator:
         has_star_args = any(isinstance(arg, ast.Starred) for arg in call_node.args)
         has_star_kwargs = False
 
-        # 1. Проверяем явные и распаковываемые keywords
+        # 1. Check explicit and unpacked keyword arguments
         for keyword in call_node.keywords:
             if keyword.arg == rule.param_name:
                 if is_arg_tainted_fn(keyword.value) or not isinstance(keyword.value, ast.Constant):
@@ -132,7 +132,7 @@ class HardenedParameterSensitivityValidator:
                 if keyword.value.value == rule.safe_default_value:
                     return SensitivityResult.SAFE
             elif keyword.arg is None:
-                # Распаковка **dict (literal или динамическая)
+                # Unpack **dict (literal or dynamic)
                 if isinstance(keyword.value, ast.Dict):
                     for k, v in zip(keyword.value.keys, keyword.value.values):
                         if isinstance(k, ast.Constant) and k.value == rule.param_name:
@@ -145,7 +145,7 @@ class HardenedParameterSensitivityValidator:
                 else:
                     has_star_kwargs = True
 
-        # 2. Проверяем явные позиционные аргументы
+        # 2. Check explicit positional arguments
         if rule.positional_idx is not None and len(call_node.args) > rule.positional_idx:
             value = call_node.args[rule.positional_idx]
             if not isinstance(value, ast.Starred):
@@ -156,11 +156,11 @@ class HardenedParameterSensitivityValidator:
                 if value.value == rule.safe_default_value:
                     return SensitivityResult.SAFE
 
-        # 3. Если присутствуют неразрешённые *args или **kwargs — конфигурация неизвестна
+        # 3. Unresolved *args or **kwargs leave the configuration unknown
         if has_star_args or has_star_kwargs:
             return SensitivityResult.UNKNOWN_CONFIGURATION
 
-        # 4. Параметр отсутствует и нет динамической распаковки
+        # 4. The parameter is absent and there is no dynamic unpacking
         if rule.is_safe_when_missing:
             return SensitivityResult.SAFE
         return SensitivityResult.DANGEROUS
@@ -221,12 +221,12 @@ class HardenedASTTestClassifier(ast.NodeVisitor):
             file_path and any(part in file_path for part in ("/test_", "_test.py", "/tests/", "/testing/", "/test/"))
         )
 
-        # Если файл в тестовой директории/имеет тестовое имя
+        # If the file is in a test directory or has a test name
         if is_test_path:
             if self.test_class_inherited or self.test_fn_defs >= 1 or self.assert_count >= 1:
                 return True
 
-        # Если путь не указан или production-путь: требуем строгой комбинации
+        # For a missing path or a production path, require the strict combination
         if self.test_class_inherited and (self.test_imports or is_test_path):
             return True
         if self.test_imports and self.test_fn_defs >= 2 and self.assert_count >= 5:

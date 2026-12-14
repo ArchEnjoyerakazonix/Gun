@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""LLM-Synthesizer: генерация YAML model packs из .pyi стабов PyPI-библиотек.
+"""LLM-Synthesizer: generate YAML model packs from PyPI library .pyi stubs.
 
-Пайплайн (7 стадий):
-  1. StubResolver       -- .pyi из: --stub-file | typeshed | PEP-561 пакет | stubgen | runtime inspect
-  2. StubParser         -- ast.parse -> ModuleIR (классы/функции/сигнатуры)
-  3. HeuristicClassifier-- детерминированный пре-фильтр (таксономии имён параметров)
-  4. LLMClassifier      -- абстракция; бэкенды: null (offline), cache, openai-compatible
-  5. PackEmitter        -- IR + классификации + RecipeMerger -> pack dict (канонический стиль)
+Pipeline (7 stages):
+  1. StubResolver       -- .pyi from: --stub-file | typeshed | PEP-561 package | stubgen | runtime inspect
+  2. StubParser         -- ast.parse -> ModuleIR (classes/functions/signatures)
+  3. HeuristicClassifier-- deterministic pre-filter (parameter-name taxonomies)
+  4. LLMClassifier      -- abstraction; backends: null (offline), cache, openai-compatible
+  5. PackEmitter        -- IR + classifications + RecipeMerger -> pack dict (canonical style)
   6. SchemaGate         -- Stage A: load_pack_dict(strict=True);
-                           Stage A2: tail-коллизии, whitelist capabilities/constraints;
-                           Stage B: smoke-кейсы через CrossModuleTaintEngine
+                           Stage A2: tail collisions, capabilities/constraints allowlist;
+                           Stage B: smoke cases through CrossModuleTaintEngine
   7. AtomicWriter       -- tmp + os.replace + sidecar <pkg>.prov.json
 
-Гарантия безопасности: пакет НЕ пишется на диск, пока не пройдены Stage A/A2/B.
+Safety guarantee: the pack is NOT written to disk until stages A/A2/B pass.
 
 CLI:
   python -m tools.models.synthesize_library_models httpx --stub-file tests/fixtures/library_stubs/httpx.pyi \
@@ -51,13 +51,13 @@ CONFIDENCE_FLOOR = 0.85
 
 
 # ============================================================================
-# IR — нормализованное представление стабов
+# IR: normalized representation of stubs
 # ============================================================================
 
 @dataclass(frozen=True)
 class ParamIR:
     name: str
-    position: Optional[int]          # None для kw-only / *args / **kwargs
+    position: Optional[int]          # None for kw-only / *args / **kwargs
     kind: str                        # POS_ONLY | POS_OR_KW | KW_ONLY | VAR_POS | VAR_KW
     annotation: Optional[str]
     has_default: bool
@@ -66,7 +66,7 @@ class ParamIR:
 @dataclass(frozen=True)
 class CallableIR:
     fqn: str                         # "httpx.Client.request" | "httpx.get"
-    params: tuple                    # tuple[ParamIR, ...] — self/cls уже исключены
+    params: tuple                    # tuple[ParamIR, ...]; self/cls are already excluded
     returns: Optional[str]
     is_async: bool
     is_method: bool
@@ -85,9 +85,9 @@ class ClassIR:
 @dataclass
 class ModuleIR:
     package: str
-    version: str                     # из importlib.metadata, "unknown" для внешних стабов
+    version: str                     # from importlib.metadata; "unknown" for external stubs
     stub_origin: str                 # stub_file | typeshed | pep561 | stubgen | runtime
-    stub_hash: str                   # sha256 объединённых .pyi (кэш/drift)
+    stub_hash: str                   # sha256 of combined .pyi files (cache/drift)
     classes: dict = field(default_factory=dict)    # fqn -> ClassIR
     functions: dict = field(default_factory=dict)  # fqn -> CallableIR
 
@@ -102,7 +102,7 @@ class ModuleIR:
 @dataclass
 class Classification:
     fqn: str
-    role: str                        # см. VALID_ROLES
+    role: str                        # see VALID_ROLES
     confidence: float
     rationale: str = ""
     cwe: Optional[str] = None
@@ -119,7 +119,7 @@ class Classification:
 
     @classmethod
     def from_dict(cls, d: dict) -> "Classification":
-        """Толерантный парсинг ответа LLM с отсевом невалидных полей."""
+        """Parse an LLM response tolerantly, discarding invalid fields."""
         role = str(d.get("role", "none"))
         if role not in VALID_ROLES:
             role = "none"
@@ -164,16 +164,16 @@ class Classification:
 
 
 # ============================================================================
-# Стадия 1. StubResolver
+# Stage 1. StubResolver
 # ============================================================================
 
 class StubResolver:
-    """Порядок приоритета источника сигнатур:
-    (a) --stub-file / директория стабов (явный источник, воспроизводимо);
+    """Signature source priority:
+    (a) --stub-file / stub directory (explicit, reproducible source);
     (b) --typeshed <dir>: <dir>/stubs/<pkg>/**/*.pyi;
-    (c) PEP 561 inline stubs установленного пакета (*.pyi рядом с кодом);
-    (d) mypy.stubgen по установленному пакету (если mypy доступен);
-    (e) runtime inspect.signature — последний резерв, origin='runtime' (degraded).
+    (c) PEP 561 inline stubs from the installed package (*.pyi alongside code);
+    (d) mypy.stubgen for the installed package (if mypy is available);
+    (e) runtime inspect.signature as a last resort, origin='runtime' (degraded).
     """
 
     def resolve(self, package: str, stub_file: Optional[str] = None,
@@ -258,7 +258,7 @@ class StubResolver:
 
 
 # ============================================================================
-# Стадия 2. StubParser (ast -> ModuleIR)
+# Stage 2. StubParser (ast -> ModuleIR)
 # ============================================================================
 
 class StubParser:
@@ -375,7 +375,7 @@ class StubParser:
 
 
 # ============================================================================
-# Стадия 3. HeuristicClassifier — детерминированный пре-фильтр
+# Stage 3. HeuristicClassifier: deterministic pre-filter
 # ============================================================================
 
 class HeuristicClassifier:
@@ -441,7 +441,7 @@ class HeuristicClassifier:
 
 
 # ============================================================================
-# Стадия 4. LLMClassifier — абстракция + бэкенды
+# Stage 4. LLMClassifier: abstraction and backends
 # ============================================================================
 
 SYSTEM_PROMPT = """You are a taint-model synthesizer for a Python SAST engine.
@@ -691,7 +691,7 @@ class RecipeMerger:
 
 
 # ============================================================================
-# Стадия 5. PackEmitter — канонический стиль rules/models
+# Stage 5. PackEmitter: canonical rules/models style
 # ============================================================================
 
 class PackEmitter:
@@ -790,7 +790,7 @@ class PackEmitter:
 
 
 # ============================================================================
-# Стадия 6. SchemaGate — нулевой шанс сломать движок
+# Stage 6. SchemaGate: validate packs before they reach the engine
 # ============================================================================
 
 @dataclass
@@ -904,7 +904,7 @@ class SchemaGate:
                     f"--- код кейса ---\n{case.code}")
 
 
-# --- Генератор smoke-кейсов с поддержкой keyword-only sinks ---
+# --- Smoke-case generator with support for keyword-only sinks ---
 
 def build_smoke_cases(pack: dict, ir: ModuleIR) -> list:
     cases = []
@@ -972,11 +972,11 @@ def build_smoke_cases(pack: dict, ir: ModuleIR) -> list:
 
 
 # ============================================================================
-# Стадия 7. AtomicWriter + provenance
+# Stage 7. AtomicWriter + provenance
 # ============================================================================
 
 class _FlowListDumper(__import__("yaml").SafeDumper):
-    """Короткие скалярные списки — flow-стилем ([url], [1]), как в gold-пакетах."""
+    """Render short scalar lists in flow style ([url], [1]), as in gold packs."""
 
 
 def _repr_list(dumper, data):
@@ -1026,7 +1026,7 @@ class AtomicWriter:
 
 
 # ============================================================================
-# Сверка с gold-пакетом (--compare)
+# Compare with the gold pack (--compare)
 # ============================================================================
 
 def compare_with_gold(pack: dict, gold_path: str, package: str) -> int:
