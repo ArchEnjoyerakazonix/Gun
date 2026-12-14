@@ -1,3 +1,5 @@
+from pathlib import Path
+from typing import Optional
 from security_auditor.config import CORPUS_V1_DIR, CORPUS_V2_DIR, CORPUS_V21_DIR, CORPUS_V22_DIR, CORPUS_CVE_DIR, DATABASE_PATH, DEFAULT_DATA_DIR
 import os
 import json
@@ -152,7 +154,7 @@ def run_cwe_ingestion(raw_out_dir: Optional[str] = None):
     # 1. Save Raw Snapshot
     with open(raw_path, "w") as f:
         json.dump(CWE_TAXONOMY, f, indent=2)
-    print(f"  • Raw CWE Snapshot saved to: {raw_path}")
+    print(f"  • Bundled CWE taxonomy snapshot saved to: {raw_path}")
 
     # 2. Normalize into SecurityCase DB
     conn = init_normalized_security_db()
@@ -171,7 +173,7 @@ def run_cwe_ingestion(raw_out_dir: Optional[str] = None):
             sources=cwe["sources"],
             sinks=cwe["sinks"],
             security_diffs=[],
-            provenance={"source": "MITRE_CWE", "ingested_at": "2026-08-18T20:54:00Z"}
+            provenance={"source": "BUNDLED_CWE_TAXONOMY", "ingested_at": "2026-08-18T20:54:00Z"}
         )
         sc.save_to_db(conn)
         count += 1
