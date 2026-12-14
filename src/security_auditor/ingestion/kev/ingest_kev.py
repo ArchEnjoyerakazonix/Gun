@@ -1,3 +1,5 @@
+from pathlib import Path
+from typing import Optional
 from security_auditor.config import CORPUS_V1_DIR, CORPUS_V2_DIR, CORPUS_V21_DIR, CORPUS_V22_DIR, CORPUS_CVE_DIR, DATABASE_PATH, DEFAULT_DATA_DIR
 import os
 import json
@@ -17,16 +19,20 @@ KEV_RAW_FEEDS = [
     }
 ]
 
-def run_kev_ingestion(raw_out_dir: Optional[str] = None):
-    out_dir = Path(raw_out_dir) if raw_out_dir else (DEFAULT_DATA_DIR / "raw" / "kev")
+def run_kev_ingestion(raw_out_dir: Optional[str] = None, *, sample_db: Optional[str] = None):
+    """Import bundled demo data only into an explicitly chosen sample database."""
+    if not sample_db or Path(sample_db).expanduser().resolve() == Path(DATABASE_PATH).expanduser().resolve():
+        raise ValueError("Sample ingestion requires an explicit sample_db separate from the production database")
+    out_dir = Path(raw_out_dir) if raw_out_dir else (Path(sample_db).expanduser().parent / "gun-sample-data" / "kev")
     out_dir.mkdir(parents=True, exist_ok=True)
-    raw_path = os.path.join(raw_out_dir, "kev_feed.json")
+    raw_path = out_dir / "kev_feed.json"
     
     with open(raw_path, "w") as f:
         json.dump(KEV_RAW_FEEDS, f, indent=2)
-    print(f"  • Raw CISA KEV Snapshot saved to: {raw_path}")
+    print(f"  • Sample CISA KEV snapshot saved to: {raw_path}")
 
-    conn = sqlite3.connect(DB_PATH)
+    from security_auditor.normalization.normalize_advisory import init_normalized_security_db
+    conn = init_normalized_security_db(sample_db)
     cursor = conn.cursor()
     
     count = 0
@@ -41,8 +47,14 @@ def run_kev_ingestion(raw_out_dir: Optional[str] = None):
         count += cursor.rowcount
         conn.commit()
 
-    print(f"  • Ingested CISA KEV Feed & Flagged {count} SecurityCases as Actively Exploited (cisa_kev_listed=1)!")
+    conn.close()
+    print(f"  • Processed sample CISA KEV data; flagged {count} sample SecurityCases as actively exploited (cisa_kev_listed=1)!")
 
 if __name__ == "__main__":
-    print("=== 📥 INGESTING CISA KEV (KNOWN EXPLOITED VULNERABILITIES) ===")
-    run_kev_ingestion()
+    print("=== 📥 IMPORTING SAMPLE CISA KEV DATA ===")
+    import argparse
+    parser = argparse.ArgumentParser(description="Import bundled sample data into an isolated database; this does not fetch a live feed.")
+    parser.add_argument("--sample-db", required=True, help="Path to a separate sample SQLite database")
+    parser.add_argument("--output-dir", help="Directory for the sample snapshot")
+    args = parser.parse_args()
+    run_kev_ingestion(args.output_dir, sample_db=args.sample_db)
