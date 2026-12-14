@@ -185,7 +185,7 @@ class StubResolver:
                 paths = self._collect_pyi(stub_file)
                 if paths:
                     return paths, "stub_file"
-            raise SystemExit(f"[StubResolver] --stub-file не найден: {stub_file}")
+            raise SystemExit(f"[StubResolver] --stub-file not found: {stub_file}")
 
         if typeshed_dir:
             cand = os.path.join(typeshed_dir, "stubs", package)
@@ -553,8 +553,8 @@ class OpenAICompatClassifier(LLMClassifier):
         self.model = os.environ.get("SECURITY_AUDITOR_LLM_MODEL", "gpt-4o-mini")
         if not self.api_key:
             raise SystemExit(
-                "[LLMClassifier] SECURITY_AUDITOR_LLM_API_KEY не задан; "
-                "используйте --llm-backend null (offline) или cache")
+                "[LLMClassifier] SECURITY_AUDITOR_LLM_API_KEY is not set; "
+                "use --llm-backend null (offline) or cache")
 
     def classify(self, batch, ir: ModuleIR, feedback: Optional[str] = None):
         payload = {
@@ -624,7 +624,7 @@ def build_llm_backend(name: str, cache_path: Optional[str]) -> LLMClassifier:
         return CachedLLMClassifier(cache_path or ".cache/llm_models.jsonl")
     if name == "openai":
         return OpenAICompatClassifier()
-    raise SystemExit(f"[LLMClassifier] неизвестный бэкенд: {name}")
+    raise SystemExit(f"[LLMClassifier] unknown backend: {name}")
 
 
 # ============================================================================
@@ -823,37 +823,37 @@ class SchemaGate:
         name = pack.get("name", "")
         if name in self._builtin.packs:
             warnings.append(
-                f"A2 WARN: имя пакета '{name}' пересекается с builtin-пакетом; "
-                f"при загрузке в один registry builtin будет ПОЛНОСТЬЮ замещён "
-                f"(семантика register_pack). Проверьте, что это намеренно.")
+                f"A2 WARN: package name '{name}' conflicts with a built-in package; "
+                f"loading both into one registry will COMPLETELY replace the built-in package "
+                f"(register_pack semantics). Check that this is intentional.")
 
         seen_fqns = set()
         for sink in pack.get("sinks", []):
             for fqn in sink["fqns"]:
                 if fqn in seen_fqns:
                     raise SchemaValidationError(
-                        f"A2: дубликат FQN '{fqn}' внутри пакета '{name}'")
+                        f"A2: duplicate FQN '{fqn}' within package '{name}'")
                 seen_fqns.add(fqn)
                 if "." not in fqn:
                     raise SchemaValidationError(
-                        f"A2: bare-имя FQN '{fqn}' без модуля — это хиджек "
-                        f"sinks_by_tail для ВСЕХ вызовов '*.{fqn}' в анализе.")
+                        f"A2: bare FQN '{fqn}' without a module hijacks "
+                        f"sinks_by_tail for ALL '*.{fqn}' calls in the analysis.")
                 tail = fqn.split(".")[-1]
                 builtin_tails = self._builtin.sinks_by_tail.get(tail, [])
                 if builtin_tails and fqn not in self._builtin.sinks_by_fqn:
                     builtin_cwes = {s.cwe for s in builtin_tails}
                     if sink["cwe"] not in builtin_cwes:
                         raise SchemaValidationError(
-                            f"A2: семантический tail-конфликт '{fqn}' ({sink['cwe']}): "
-                            f"хвост '{tail}' уже индексируется builtin с CWE "
-                            f"{sorted(builtin_cwes)} — неоднозначный matching.")
+                            f"A2: semantic tail conflict '{fqn}' ({sink['cwe']}): "
+                            f"tail '{tail}' is already indexed by a built-in with CWE "
+                            f"{sorted(builtin_cwes)} — ambiguous matching.")
                     warnings.append(
-                        f"A2 WARN: tail-overlap '{fqn}' с builtin (хвост '{tail}', "
-                        f"CWE совпадает: {sorted(builtin_cwes)}) — допустимо, на ревью.")
+                        f"A2 WARN: tail overlap '{fqn}' with built-in (tail '{tail}', "
+                        f"matching CWE: {sorted(builtin_cwes)}) — allowed, review recommended.")
                 if fqn in self._builtin.sinks_by_fqn:
                     warnings.append(
-                        f"A2 WARN: FQN '{fqn}' уже объявлен в builtin-пакете "
-                        f"(двойная регистрация при совместной загрузке).")
+                        f"A2 WARN: FQN '{fqn}' is already declared in a built-in package "
+                        f"(duplicate registration when loaded together).")
             for cap in sink.get("suppress_if_capabilities", []) + sink.get("requires_capabilities", []):
                 self._check_capability(cap, warnings)
 
@@ -869,21 +869,21 @@ class SchemaGate:
             constraint = g.get("constraint", "")
             if constraint not in KNOWN_CONSTRAINTS:
                 raise SchemaValidationError(
-                    f"A2: неизвестный constraint '{constraint}' в guard '{g.get('fqn')}'; "
-                    f"движок его не исполнит (guard будет инертным). "
-                    f"Известные: {sorted(KNOWN_CONSTRAINTS)}")
+                    f"A2: unknown constraint '{constraint}' in guard '{g.get('fqn')}'; "
+                    f"the engine will not execute it (the guard will be inert). "
+                    f"Known: {sorted(KNOWN_CONSTRAINTS)}")
         return warnings
 
     def _check_capability(self, cap: str, warnings: list) -> None:
         from security_auditor.analysis.models_schema import SchemaValidationError
         if cap not in KNOWN_CAPABILITIES:
             if self._allow_new_caps:
-                warnings.append(f"A2 WARN: новая capability '{cap}' (--allow-new-capabilities)")
+                warnings.append(f"A2 WARN: new capability '{cap}' (--allow-new-capabilities)")
             else:
                 raise SchemaValidationError(
-                    f"A2: неизвестная capability '{cap}'; известные: {sorted(KNOWN_CAPABILITIES)}. "
-                    f"Опечатка здесь молча отключила бы suppression. "
-                    f"Если capability намеренная — --allow-new-capabilities.")
+                    f"A2: unknown capability '{cap}'; known: {sorted(KNOWN_CAPABILITIES)}. "
+                    f"A typo here would silently disable suppression. "
+                    f"If the capability is intentional, use --allow-new-capabilities.")
 
     def _run_smokes(self, reg, smokes) -> None:
         from security_auditor.analysis.engine import CrossModuleTaintEngine
@@ -900,8 +900,8 @@ class SchemaGate:
             want = sorted(case.expected_cwes)
             if got != want:
                 raise SchemaValidationError(
-                    f"Stage B smoke '{case.name}': ожидали {want}, получили {got}.\n"
-                    f"--- код кейса ---\n{case.code}")
+                    f"Stage B smoke '{case.name}': expected {want}, got {got}.\n"
+                    f"--- case code ---\n{case.code}")
 
 
 # --- Smoke-case generator with support for keyword-only sinks ---
@@ -1073,11 +1073,11 @@ def compare_with_gold(pack: dict, gold_path: str, package: str) -> int:
                     print(f"  MISMATCH  {fqn}: gold={g} gen={n}")
                     rc = 1
                 elif g[2] != n[2]:
-                    print(f"  INFO-KW   {fqn}: gold_kw={g[2]} gen_kw={n[2]} (args/cwe совпали)")
+                    print(f"  INFO-KW   {fqn}: gold_kw={g[2]} gen_kw={n[2]} (args/cwe match)")
                 else:
                     print(f"  MATCH     {fqn}")
         for fqn in sorted(set(gen) - set(gold)):
-            print(f"  EXTRA     {fqn}: gen={gen[fqn]} (покрытие сверх gold)")
+            print(f"  EXTRA     {fqn}: gen={gen[fqn]} (coverage beyond gold)")
     return rc
 
 
@@ -1088,15 +1088,15 @@ def compare_with_gold(pack: dict, gold_path: str, package: str) -> int:
 def check_drift(out_dir: str, package: str, current_hash: str) -> int:
     prov_path = os.path.join(out_dir, f"{package}.prov.json")
     if not os.path.isfile(prov_path):
-        print(f"[drift] prov.json отсутствует: {prov_path}")
+        print(f"[drift] prov.json missing: {prov_path}")
         return 3
     with open(prov_path, "r", encoding="utf-8") as f:
         prov = json.load(f)
     old = prov.get("stub_hash")
     if old != current_hash:
-        print(f"[drift] stub_hash изменился: {old[:12]} -> {current_hash[:12]}; требуется ресинтез")
+        print(f"[drift] stub_hash changed: {old[:12]} -> {current_hash[:12]}; resynthesis required")
         return 3
-    print(f"[drift] OK: стабы {package} не изменились ({old[:12]})")
+    print(f"[drift] OK: stubs for {package} have not changed ({old[:12]})")
     return 0
 
 
@@ -1106,27 +1106,27 @@ def check_drift(out_dir: str, package: str, current_hash: str) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
-        description="LLM-Synthesizer: YAML model packs из .pyi стабов PyPI-библиотек")
-    ap.add_argument("packages", nargs="+", help="Целевые пакеты (boto3 httpx aiohttp ...)")
-    ap.add_argument("--stub-file", help="Явный .pyi файл/директория (один пакет за раз)")
-    ap.add_argument("--recipes-dir", help="Каталог рецептов (recipes/*.yaml)")
-    ap.add_argument("--typeshed", help="Путь к корню typeshed (stubs/<pkg>/...)")
+        description="LLM-Synthesizer: YAML model packs from PyPI library .pyi stubs")
+    ap.add_argument("packages", nargs="+", help="Target packages (boto3 httpx aiohttp ...)")
+    ap.add_argument("--stub-file", help="Explicit .pyi file/directory (one package at a time)")
+    ap.add_argument("--recipes-dir", help="Recipe directory (recipes/*.yaml)")
+    ap.add_argument("--typeshed", help="Path to the typeshed root (stubs/<pkg>/...)")
     ap.add_argument("--out", default=os.path.join("rules", "models", "generated"))
     ap.add_argument("--pack-version", default="0.1.0")
-    ap.add_argument("--compare", help="Gold YAML для сверки покрытия (verification mode)")
+    ap.add_argument("--compare", help="Gold YAML for coverage comparison (verification mode)")
     ap.add_argument("--smoke", dest="smoke", action="store_true", default=True,
-                    help="Stage-B smoke через движок (default: on)")
+                    help="Stage-B smoke tests through the engine (default: on)")
     ap.add_argument("--no-smoke", dest="smoke", action="store_false")
     ap.add_argument("--llm-backend", choices=["null", "cache", "openai"], default="null",
-                    help="null=offline только эвристики; cache=replay; openai=живой LLM")
-    ap.add_argument("--cache", help="Путь к .jsonl кэшу LLM-ответов")
+                    help="null=offline heuristics only; cache=replay; openai=live LLM")
+    ap.add_argument("--cache", help="Path to the .jsonl cache of LLM responses")
     ap.add_argument("--allow-new-capabilities", action="store_true")
     ap.add_argument("--check-drift", action="store_true",
-                    help="Сверить stub_hash с prov.json и выйти (RC=3 при дрейфе)")
+                    help="Compare stub_hash with prov.json and exit (RC=3 on drift)")
     args = ap.parse_args(argv)
 
     if args.stub_file and len(args.packages) != 1:
-        ap.error("--stub-file поддерживает ровно один пакет за запуск")
+        ap.error("--stub-file supports exactly one package per run")
 
     resolver = StubResolver()
     parser = StubParser()
@@ -1146,14 +1146,14 @@ def main(argv=None) -> int:
         version = resolver.package_version(package)
 
         if paths is None:
-            print(f"[1] StubResolver: стабы не найдены, fallback на runtime inspect "
-                  f"НЕ реализован в offline-окружении — пропуск {package}")
+            print(f"[1] StubResolver: stubs not found; fallback to runtime inspect "
+                  f"is NOT implemented in offline mode — skipping {package}")
             rc = 4
             continue
-        print(f"[1] StubResolver: origin={origin}, файлов={len(paths)}")
+        print(f"[1] StubResolver: origin={origin}, files={len(paths)}")
 
         ir = parser.parse(paths, package, origin, version)
-        print(f"[2] StubParser: классов={len(ir.classes)}, функций={len(ir.functions)}, "
+        print(f"[2] StubParser: classes={len(ir.classes)}, functions={len(ir.functions)}, "
               f"stub_hash={ir.stub_hash[:12]}")
 
         if args.check_drift:
@@ -1161,11 +1161,11 @@ def main(argv=None) -> int:
             continue
 
         decisions, unresolved = heur.classify(ir)
-        print(f"[3] HeuristicClassifier: решено={len(decisions)}, в LLM-очереди={len(unresolved)}")
+        print(f"[3] HeuristicClassifier: resolved={len(decisions)}, queued for LLM={len(unresolved)}")
 
         recipe, recipe_path, recipe_hash = recipe_loader.load(package)
         if recipe:
-            print(f"[3.5] RecipeLoader: загружен рецепт {recipe_path} (hash={recipe_hash[:12]})")
+            print(f"[3.5] RecipeLoader: loaded recipe {recipe_path} (hash={recipe_hash[:12]})")
 
         feedback = None
         pack = None
@@ -1174,8 +1174,8 @@ def main(argv=None) -> int:
         for attempt in range(1, attempts + 1):
             if unresolved and args.llm_backend != "null":
                 llm_decisions = llm.classify_all(unresolved, ir, feedback=feedback)
-                print(f"[4] LLMClassifier({llm.name}): попытка {attempt}, "
-                      f"классифицировано={len(llm_decisions)}")
+                print(f"[4] LLMClassifier({llm.name}): attempt {attempt}, "
+                      f"classified={len(llm_decisions)}")
             pack = emitter.emit(ir, decisions + llm_decisions, version=args.pack_version)
             if recipe:
                 pack = RecipeMerger.merge(pack, recipe)
@@ -1184,14 +1184,14 @@ def main(argv=None) -> int:
                 warnings = gate.validate(pack, smokes)
                 for w in warnings:
                     print(f"[6] {w}")
-                print(f"[6] SchemaGate: Stage A/A2/B пройдены "
-                      f"(smoke-кейсов: {len(smokes)})")
+                print(f"[6] SchemaGate: Stage A/A2/B passed "
+                      f"(smoke cases: {len(smokes)})")
                 break
             except Exception as ex:
                 feedback = str(ex)
-                print(f"[6] SchemaGate REJECT (попытка {attempt}/{attempts}): {ex}")
+                print(f"[6] SchemaGate REJECT (attempt {attempt}/{attempts}): {ex}")
                 if attempt == attempts:
-                    print(f"[6] Гейт не пройден — пакет НЕ записан.")
+                    print(f"[6] Gate failed — pack NOT written.")
                     rc = 2
                     pack = None
         if pack is None:
@@ -1199,7 +1199,7 @@ def main(argv=None) -> int:
 
         out_path = writer.write(pack, args.out, ir, llm.name, warnings,
                                 recipe_path=recipe_path, recipe_hash=recipe_hash)
-        print(f"[7] AtomicWriter: записан {out_path} (+ .prov.json)")
+        print(f"[7] AtomicWriter: wrote {out_path} (+ .prov.json)")
 
         if args.compare:
             rc = max(rc, compare_with_gold(pack, args.compare, package))

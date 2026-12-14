@@ -33,31 +33,31 @@ THREAT_PROFILES: Dict[str, CweThreatProfile] = {
         cwe_id="CWE-22",
         title="Path Traversal / Arbitrary File Read & Write",
         severity="HIGH",
-        attack_vector="Передача последовательностей '../' или абсолютных путей в файловые операции (open, send_file, FileResponse).",
+        attack_vector="Passing '../' sequences or absolute paths to file operations (open, send_file, FileResponse).",
         incidents=[
             CveIncident(
                 cve_id="CVE-2024-23334",
                 target_package="aiohttp (Python Web Server)",
                 cvss=8.6,
-                description="Directory Traversal при обработке статических файлов с `follow_symlinks=True`.",
-                real_world_impact="Злоумышленники читали /etc/passwd, ключи SSH и приватные файлы конфигурации сервера.",
-                remediation_advice="Использовать `os.path.basename(filename)` или строго валидировать путь относительно корневой папки через `Path.resolve().is_relative_to(root)`."
+                description="Directory traversal when serving static files with `follow_symlinks=True`.",
+                real_world_impact="Attackers could read /etc/passwd, SSH keys, and private server configuration files.",
+                remediation_advice="Use `os.path.basename(filename)` or validate the path against the root directory with `Path.resolve().is_relative_to(root)`."
             ),
             CveIncident(
                 cve_id="CVE-2021-43775",
                 target_package="aim (ML Tracking Server)",
                 cvss=7.5,
-                description="Небезопасная передача пользовательского пути в `fastapi.responses.FileResponse`.",
-                real_world_impact="Чтение произвольных системных файлов и исходного кода сервера.",
-                remediation_advice="Очищать входящий путь от символов '../' и нормализовать через безопасный whitelist."
+                description="Unsafe use of a user-provided path in `fastapi.responses.FileResponse`.",
+                real_world_impact="Reading arbitrary system files and server source code.",
+                remediation_advice="Remove '../' sequences from the input path and normalize it using a safe allowlist."
             ),
             CveIncident(
                 cve_id="CVE-2020-11652",
                 target_package="SaltStack (Infrastructure Management)",
                 cvss=8.8,
-                description="Небезопасный доступ к `file_roots` и вызов `salt.utils.files.fopen`.",
-                real_world_impact="Неавторизованное чтение и перезапись конфигураций серверов в инфраструктуре.",
-                remediation_advice="Проверять корневые каталоги перед открытием файлов."
+                description="Unsafe access to `file_roots` and calls to `salt.utils.files.fopen`.",
+                real_world_impact="Unauthorized reading and overwriting of server configuration files.",
+                remediation_advice="Validate root directories before opening files."
             )
         ]
     ),
@@ -65,23 +65,23 @@ THREAT_PROFILES: Dict[str, CweThreatProfile] = {
         cwe_id="CWE-78",
         title="OS Command Injection / Remote Code Execution (RCE)",
         severity="HIGH",
-        attack_vector="Конкатенация строк или интерполяция переменных в `os.system()`, `subprocess.Popen(..., shell=True)`.",
+        attack_vector="String concatenation or interpolation in `os.system()` or `subprocess.Popen(..., shell=True)`.",
         incidents=[
             CveIncident(
                 cve_id="CVE-2022-21699",
                 target_package="IPython / Jupyter",
                 cvss=8.2,
-                description="Выполнение произвольных команд ОС через небезопасный запуск временных скриптов.",
-                real_world_impact="Выполнение команд на хосте с правами веб-сервера.",
-                remediation_advice="Использовать список аргументов `['cmd', arg1, arg2]` и передавать аргументы через `shlex.quote()`."
+                description="Arbitrary OS command execution through unsafe execution of temporary scripts.",
+                real_world_impact="Command execution on the host with web server privileges.",
+                remediation_advice="Use an argument list such as `['cmd', arg1, arg2]` and pass arguments through `shlex.quote()`."
             ),
             CveIncident(
                 cve_id="CVE-2018-7750",
                 target_package="Paramiko (Python SSH Client)",
                 cvss=7.8,
-                description="Инъекция команд при обработке аргументов SSH-транспорта.",
-                real_world_impact="Обход ограничений аутентификации и выполнение команд на целевом сервере.",
-                remediation_advice="Исключить конкатенацию шелл-строк, использовать строгую валидацию входных данных."
+                description="Command injection when handling SSH transport arguments.",
+                real_world_impact="Bypass of authentication restrictions and command execution on the target server.",
+                remediation_advice="Avoid shell string concatenation and strictly validate input."
             )
         ]
     ),
@@ -89,15 +89,15 @@ THREAT_PROFILES: Dict[str, CweThreatProfile] = {
         cwe_id="CWE-89",
         title="SQL Injection (SQLi)",
         severity="HIGH",
-        attack_vector="Склеивание SQL-запросов через строки, f-строки или `%` вместо параметризованных кортежей (DB-API).",
+        attack_vector="Constructing SQL queries with concatenation, f-strings or `%` instead of parameterized tuples (DB-API).",
         incidents=[
             CveIncident(
                 cve_id="CVE-2020-7471",
                 target_package="Django ORM",
                 cvss=9.8,
-                description="SQL-инъекция в функции `StringAgg` через некорректную обработку разделителя.",
-                real_world_impact="Утечка всех баз данных, кража паролей и захват учетных записей администраторов.",
-                remediation_advice="Всегда использовать параметризацию: `cursor.execute('SELECT * WHERE id=?', (uid,))`."
+                description="SQL injection in `StringAgg` through improper delimiter handling.",
+                real_world_impact="Database disclosure, password theft, and administrator account takeover.",
+                remediation_advice="Always use parameterization: `cursor.execute('SELECT * WHERE id=?', (uid,))`."
             )
         ]
     ),
@@ -105,15 +105,15 @@ THREAT_PROFILES: Dict[str, CweThreatProfile] = {
         cwe_id="CWE-94",
         title="Code Injection / Dynamic Eval Execution",
         severity="CRITICAL",
-        attack_vector="Передача внешних строк в `eval()`, `exec()`, `compile()` или вызовы шаблонизаторов.",
+        attack_vector="Passing external strings to `eval()`, `exec()`, `compile()`, or template engines.",
         incidents=[
             CveIncident(
                 cve_id="CVE-2023-32681",
                 target_package="Requests / Urllib3",
                 cvss=8.8,
-                description="Утечка заголовков авторизации и инъекция кода при перенаправлении HTTPS.",
-                real_world_impact="Перехват приватных сессий и токенов доступа.",
-                remediation_advice="Никогда не использовать `eval()` для парсинга пользовательских данных; использовать `ast.literal_eval()` или `json.loads()`."
+                description="Authorization header disclosure and code injection during HTTPS redirects.",
+                real_world_impact="Interception of private sessions and access tokens.",
+                remediation_advice="Never use `eval()` to parse user input; use `ast.literal_eval()` or `json.loads()`."
             )
         ]
     ),
@@ -121,15 +121,15 @@ THREAT_PROFILES: Dict[str, CweThreatProfile] = {
         cwe_id="CWE-502",
         title="Insecure Deserialization (Object Injection)",
         severity="CRITICAL",
-        attack_vector="Десериализация данных через `pickle.loads()`, `yaml.load(..., Loader=yaml.Loader)`.",
+        attack_vector="Deserializing data with `pickle.loads()` or `yaml.load(..., Loader=yaml.Loader)`.",
         incidents=[
             CveIncident(
                 cve_id="CVE-2020-14343",
                 target_package="PyYAML (Python YAML Parser)",
                 cvss=9.8,
-                description="Небезопасная загрузка объектов через `yaml.load()` без SafeLoader.",
-                real_world_impact="Мгновенное выполнение произвольного Python-кода (RCE) при открытии любого YAML-файла.",
-                remediation_advice="Всегда использовать `yaml.safe_load()` вместо `yaml.load()`. Полностью отказаться от `pickle` для сетевых данных в пользу `json` или `msgpack`."
+                description="Unsafe object loading through `yaml.load()` without SafeLoader.",
+                real_world_impact="Immediate arbitrary Python code execution (RCE) when opening any YAML file.",
+                remediation_advice="Use `yaml.safe_load()` instead of `yaml.load()`. Avoid `pickle` for network data; use `json` or `msgpack` instead."
             )
         ]
     ),
@@ -137,15 +137,15 @@ THREAT_PROFILES: Dict[str, CweThreatProfile] = {
         cwe_id="CWE-601",
         title="Open Redirect (URL Redirection to Untrusted Site)",
         severity="MEDIUM",
-        attack_vector="Передача пользовательского URL в заголовок `Location` / `RedirectResponse` без проверки домена.",
+        attack_vector="Passing a user-supplied URL to a `Location` header or `RedirectResponse` without domain validation.",
         incidents=[
             CveIncident(
                 cve_id="CVE-2021-32677",
                 target_package="FastAPI / Starlette",
                 cvss=6.1,
-                description="Небезопасный редирект в обработчиках путей при передаче внешних URL.",
-                real_world_impact="Фишинговые атаки с использованием доверенного домена вашего сервиса для кражи паролей.",
-                remediation_advice="Проверять целевой URL: разрешать только относительные пути (начинающиеся с `/` без `//`) или валидировать по белому списку доменов."
+                description="Unsafe redirects in route handlers when external URLs are supplied.",
+                real_world_impact="Phishing attacks using the trusted service domain to steal passwords.",
+                remediation_advice="Validate redirect targets: allow only relative paths (starting with `/` but not `//`) or use a domain allowlist."
             )
         ]
     ),
@@ -153,15 +153,15 @@ THREAT_PROFILES: Dict[str, CweThreatProfile] = {
         cwe_id="CWE-79",
         title="Cross-Site Scripting (XSS / Stored & Reflected)",
         severity="MEDIUM",
-        attack_vector="Вывод пользовательских строк в HTML-ответ без экранирования или через `mark_safe()`.",
+        attack_vector="Rendering user-supplied strings in HTML without escaping or through `mark_safe()`.",
         incidents=[
             CveIncident(
                 cve_id="CVE-2021-35042",
                 target_package="Django Framework",
                 cvss=7.2,
-                description="XSS в админ-панели через необработанные параметры запросов.",
-                real_world_impact="Кража сессионных cookie администраторов и выполнение скриптов в браузере жертвы.",
-                remediation_advice="Использовать автоматическое экранирование шаблонизатора (Jinja2/Django) и никогда не оборачивать пользовательский ввод в `mark_safe()`."
+                description="XSS in the admin panel through unescaped request parameters.",
+                real_world_impact="Theft of administrator session cookies and script execution in the victim’s browser.",
+                remediation_advice="Enable template autoescaping (Jinja2/Django) and never wrap user input in `mark_safe()`."
             )
         ]
     )

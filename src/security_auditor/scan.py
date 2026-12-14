@@ -78,14 +78,14 @@ def main():
         description="GUN — Python security analysis and patch proposals",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
-Примеры использования:
-  sec-audit                     # Сканировать текущую папку (.) с инкрементальным кэшем
-  sec-audit /path/to/project    # Сканировать указанную директорию
-  sec-audit -f                  # Сканировать и сгенерировать проверенные E1-E5 патчи
-  sec-audit -f -a               # Найти уязвимости и автоматически применить патчи на диск
-  sec-audit --sarif -o res.sarif # Экспорт отчета в SARIF 2.1 (для GitHub Code Scanning)
-  sec-audit --baseline base.json # Вывести только новые уязвимости относительно бейзлайна
-  sec-audit script.py --fix     # Просканировать и пропатчить один файл
+Usage examples:
+  sec-audit                     # Scan the current directory (.) with the incremental cache
+  sec-audit /path/to/project    # Scan the specified directory
+  sec-audit -f                  # Scan and generate verified E1-E5 patches
+  sec-audit -f -a               # Find vulnerabilities and automatically apply patches to disk
+  sec-audit --sarif -o res.sarif # Export a SARIF 2.1 report (for GitHub Code Scanning)
+  sec-audit --baseline base.json # Show only vulnerabilities new relative to the baseline
+  sec-audit script.py --fix     # Scan and patch a single file
         """
     )
     from . import __version__
@@ -94,85 +94,85 @@ def main():
         "target",
         nargs="?",
         default=".",
-        help="Путь к репозиторию или .py файлу (по умолчанию: текущая директория .)"
+        help="Path to a repository or .py file (default: current directory .)"
     )
     parser.add_argument(
         "-f", "--fix",
         action="store_true",
-        help="Автоматически сгенерировать и верифицировать AST-патчи (E1-E5)"
+        help="Automatically generate and verify AST patches (E1-E5)"
     )
     parser.add_argument(
         "-a", "--apply",
         action="store_true",
-        help="Применить одобренные патчи прямо в исходные файлы на диске"
+        help="Apply approved patches directly to source files on disk"
     )
     parser.add_argument(
         "-q", "--quiet",
         action="store_true",
-        help="Показывать только обнаруженные уязвимости без баннера"
+        help="Show only detected vulnerabilities without the banner"
     )
     parser.add_argument(
         "--no-intel",
         action="store_true",
-        help="Скрыть блок Threat Intelligence / CVE Reference"
+        help="Hide the Threat Intelligence / CVE Reference section"
     )
     parser.add_argument(
         "--sarif",
         action="store_true",
-        help="Вывести отчет в формате OASIS SARIF 2.1.0 (GUN v2.0)"
+        help="Output a report in OASIS SARIF 2.1.0 format (GUN v2.0)"
     )
     parser.add_argument(
         "--triage-llm",
         action="store_true",
-        help="Включить AI-триаж находок через активный LLM API (Anthropic/Gemini/OpenAI)"
+        help="Enable AI triage of findings using the active LLM API (Anthropic/Gemini/OpenAI)"
     )
     parser.add_argument(
         "--json",
         action="store_true",
-        help="Вывести отчет в формате JSON"
+        help="Output a JSON report"
     )
     parser.add_argument(
         "-o", "--output",
-        help="Сохранить вывод (текст, JSON или SARIF) в указанный файл"
+        help="Save output (text, JSON or SARIF) to the specified file"
     )
     parser.add_argument(
         "--baseline",
-        help="Файл бейзлайна (JSON/SARIF) — выводить только новые уязвимости"
+        help="Baseline file (JSON/SARIF); show only new vulnerabilities"
     )
     parser.add_argument(
         "--bounty-mode",
         action="store_true",
-        help="Bug-bounty режим: подавить low-signal hygiene-находки "
-             "(напр. nonliteral_deserialization по доверенным локальным файлам)"
+        help="Bug bounty mode: suppress low-signal hygiene findings "
+             "(e.g. nonliteral_deserialization of trusted local files)"
     )
     parser.add_argument(
         "--no-cache",
         action="store_true",
-        help="Отключить инкрементальный SQLite-кэш"
+        help="Disable the incremental SQLite cache"
     )
     parser.add_argument(
         "--cache",
-        help="Путь к файлу инкрементального кэша SQLite"
+        help="Path to the incremental SQLite cache file"
     )
     parser.add_argument(
         "--stats",
         action="store_true",
-        help="Показать расширенную статистику солвера и кэша"
+        help="Show extended solver and cache statistics"
     )
     parser.add_argument(
         "--no-sca",
         action="store_true",
-        help="Отключить supply-chain reachability анализ зависимостей (CVE/KEV/GHSA)"
+        help="Disable supply-chain dependency reachability analysis (CVE/KEV/GHSA)"
     )
     parser.add_argument(
         "--models-dir",
-        help="Путь к директории с кастомными декларативными моделями (YAML/JSON)",
+        help="Path to a directory of custom declarative models (YAML/JSON)",
         default=None,
     )
     parser.add_argument(
         "--generate-poc",
         metavar="DIR",
-        help="Сгенерировать воспроизводимые Proof-of-Concept (.py) скрипты в указанную директорию",
+        help="Generate reproducible proof-of-concept (.py) scripts in the specified directory",
         default=None,
     )
     parser.add_argument("--max-files", type=int, default=20000,
@@ -200,7 +200,7 @@ def main():
     target_path = os.path.abspath(args.target)
 
     if not os.path.exists(target_path):
-        print(f"❌ Ошибка: путь '{target_path}' не существует!", file=sys.stderr)
+        print(f"❌ Error: path '{target_path}' does not exist!", file=sys.stderr)
         sys.exit(1)
 
     is_structured = args.sarif or args.json
@@ -208,7 +208,7 @@ def main():
     if not args.quiet and not is_structured:
         print("=" * 95)
         print(f"🛡️   SECURITY AUDITOR T6.0 (NEXT HORIZON ENTERPRISE SAST & THREAT INTELLIGENCE)")
-        print(f"📁  Цель: {target_path}")
+        print(f"📁  Target: {target_path}")
         print("=" * 95)
 
     t0 = time.time()
@@ -220,7 +220,7 @@ def main():
     except Exception as exc:
         cpp_parser, cpp_analyses, ffi_targets = None, [], []
         if not args.quiet and not is_structured:
-            print(f"⚠️  Нативный C++/FFI индекс пропущен ({type(exc).__name__})")
+            print(f"⚠️  Native C++/FFI index skipped ({type(exc).__name__})")
 
     input_issues = {}
     if os.path.isdir(target_path):
@@ -360,16 +360,16 @@ def main():
         stats["supply_chain"] = sca_result.stats
 
     if not args.quiet and not is_structured:
-        cache_status = f" | ⚡ Кэш: {stats.get('cache_status', 'N/A')}" if stats.get('cache_status') else ""
-        print(f"✅ Анализ завершен за {elapsed:.2f} сек!{cache_status}")
-        print(f"📊 Обнаружено находок: {len(findings)}")
+        cache_status = f" | ⚡ Cache: {stats.get('cache_status', 'N/A')}" if stats.get('cache_status') else ""
+        print(f"✅ Analysis completed in {elapsed:.2f} sec!{cache_status}")
+        print(f"📊 Findings: {len(findings)}")
         print("=" * 95)
 
     # Optional LLM Triage step
     triage_map = {}
     if args.triage_llm and findings:
         if not args.quiet and not is_structured:
-            print("🤖 Запуск Neuro-Symbolic LLM Триажа находок...")
+            print("🤖 Starting neuro-symbolic LLM triage of findings...")
         triager = LLMTriagerEngine()
         for f in findings:
             fid = getattr(f, "finding_id", str(id(f)))
@@ -441,7 +441,7 @@ def main():
         if args.output:
             with open(args.output, "w", encoding="utf-8") as f:
                 f.write(rendered + "\n")
-            print(f"💾 SARIF 2.1.0 отчет сохранен в: {args.output}")
+            print(f"💾 SARIF 2.1.0 report saved to: {args.output}")
         else:
             print(rendered)
         return 2 if incomplete else (1 if findings else 0)
@@ -464,7 +464,7 @@ def main():
         if args.output:
             with open(args.output, "w", encoding="utf-8") as f:
                 f.write(rendered + "\n")
-            print(f"💾 JSON отчет сохранен в: {args.output}")
+            print(f"💾 JSON report saved to: {args.output}")
         else:
             print(rendered)
         return 2 if incomplete else (1 if findings else 0)
@@ -473,21 +473,21 @@ def main():
     if sca_findings and not is_structured:
         print()
         print("=" * 95)
-        print(f"🔗 SUPPLY-CHAIN REACHABILITY: достижимых уязвимых зависимостей: {len(sca_findings)}")
+        print(f"🔗 SUPPLY-CHAIN REACHABILITY: reachable vulnerable dependencies: {len(sca_findings)}")
         for sc in sca_findings:
             kev_mark = " 🔥 CISA KEV" if sc.advisory.kev else ""
             advisory_id = sc.advisory.cve or sc.advisory.ghsa or sc.advisory.case_id
             version = sc.dependency.version or sc.dependency.spec or "unpinned"
             rel = os.path.relpath(sc.file, target_path)
             print(f"  • [{sc.advisory.severity}] {advisory_id}{kev_mark} — {sc.dependency.name} ({version})")
-            print(f"    📞 Достижимый вызов: {sc.callee} @ {rel}:{sc.line}")
+            print(f"    📞 Reachable call: {sc.callee} @ {rel}:{sc.line}")
             if sc.entrypoint_chain:
-                print(f"    🧭 Путь от entrypoint: {' -> '.join(sc.entrypoint_chain)}")
+                print(f"    🧭 Path from entrypoint: {' -> '.join(sc.entrypoint_chain)}")
 
     if not findings and not sca_findings:
         if incomplete:
             return 2
-        print("🎉 [CLEAN] Уязвимостей не обнаружено! Код чист.")
+        print("🎉 [CLEAN] No vulnerabilities found!")
         return 0
 
     patcher = AstSurgeryPatcher()
@@ -500,10 +500,10 @@ def main():
         rel_file = os.path.relpath(f.sink_node.file_path, target_path) if os.path.isdir(target_path) else os.path.basename(f.sink_node.file_path)
         lines = []
         lines.append(f"\n[{idx:02d}] 🔴 [{triage_score(f)}] {f.severity.upper()} | {f.cwe}")
-        lines.append(f"    📍 Файл        : {rel_file}:{f.sink_node.line_no}")
-        lines.append(f"    🎯 Опасный Sink: {f.sink_node.symbol_name}")
-        lines.append(f"    💻 Уязвимый код: {f.sink_node.code_snippet.strip()}")
-        lines.append(f"    🌊 Источник    : line {f.source_node.line_no} ({f.source_node.code_snippet.strip()})")
+        lines.append(f"    📍 File        : {rel_file}:{f.sink_node.line_no}")
+        lines.append(f"    🎯 Unsafe sink : {f.sink_node.symbol_name}")
+        lines.append(f"    💻 Vulnerable code: {f.sink_node.code_snippet.strip()}")
+        lines.append(f"    🌊 Source      : line {f.source_node.line_no} ({f.source_node.code_snippet.strip()})")
 
         # Threat Intelligence & CVE Reference
         if not args.no_intel:
@@ -511,9 +511,9 @@ def main():
             if intel and intel.incidents:
                 primary = intel.incidents[0]
                 lines.append(f"    📚 Threat Intel: {intel.title}")
-                lines.append(f"       • Реальный кейс в бою: {primary.cve_id} в {primary.target_package} (CVSS {primary.cvss})")
-                lines.append(f"       • Вектор атаки       : {primary.real_world_impact}")
-                lines.append(f"       • Рекомендация        : {primary.remediation_advice}")
+                lines.append(f"       • Real-world case: {primary.cve_id} in {primary.target_package} (CVSS {primary.cvss})")
+                lines.append(f"       • Attack vector      : {primary.real_world_impact}")
+                lines.append(f"       • Recommendation       : {primary.remediation_advice}")
                 
                 edb_hits = lookup_exploitdb_incidents(primary.cve_id)
                 if edb_hits:
@@ -531,7 +531,7 @@ def main():
                     poc_path = os.path.join(args.generate_poc, poc_name)
                     with open(poc_path, "w", encoding="utf-8") as pf:
                         pf.write(poc.script_content)
-                    lines.append(f"    💥 PoC Script  : {poc_path} (Готов к запуску / воспроизведению)")
+                    lines.append(f"    💥 PoC Script  : {poc_path} (Ready to run / reproduce)")
             except Exception as ex:
                 lines.append(f"    ⚠️  PoC Gen Err : {ex}")
 
@@ -545,18 +545,18 @@ def main():
                     patched_source = patcher.apply(orig_source, proposal)
                     report = pipeline.verify(orig_source, patched_source, cwe=f.cwe, line=f.sink_node.line_no)
                     
-                    status_text = "🟢 ACCEPTED (прошёл настроенные проверки)" if report.accepted else "🔴 REJECTED"
-                    lines.append(f"    🛠️  AST-Патч    : {proposal.strategy} -> {status_text}")
-                    lines.append(f"       Описание    : {proposal.rationale}")
+                    status_text = "🟢 ACCEPTED (passed configured checks)" if report.accepted else "🔴 REJECTED"
+                    lines.append(f"    🛠️  AST patch    : {proposal.strategy} -> {status_text}")
+                    lines.append(f"       Description : {proposal.rationale}")
                     
                     if report.accepted and args.apply:
                         with open(f.sink_node.file_path, "w", encoding="utf-8") as fh:
                             fh.write(patched_source)
-                        lines.append(f"       💾 [ПРИМЕНЕН] Патч успешно записан в файл!")
+                        lines.append(f"       💾 [APPLIED] Patch written to file!")
                 else:
-                    lines.append(f"    ⚠️  Авто-патч   : {proposal.rationale} (требуется ручной ревью)")
+                    lines.append(f"    ⚠️  Auto-patch   : {proposal.rationale} (manual review required)")
             except Exception as ex:
-                lines.append(f"    ⚠️  Ошибка при построении патча: {ex}")
+                lines.append(f"    ⚠️  Error generating patch: {ex}")
 
         entry_text = "\n".join(lines)
         print(entry_text)
@@ -565,13 +565,13 @@ def main():
     print("\n" + "=" * 95)
     
     if args.stats:
-        print("\n📈 [STATISTICS] Расширенная статистика анализа:")
+        print("\n📈 [STATISTICS] Extended analysis statistics:")
         print(json.dumps(stats, indent=2, default=str))
 
     if args.output and not is_structured:
         with open(args.output, "w", encoding="utf-8") as f:
             f.write("\n".join(report_lines) + "\n")
-        print(f"💾 Текстовый отчет сохранен в: {args.output}")
+        print(f"💾 Text report saved to: {args.output}")
 
     return 2 if incomplete else (1 if (findings or sca_findings) else 0)
 
