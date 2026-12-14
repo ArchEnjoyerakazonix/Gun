@@ -397,7 +397,7 @@ class LLMTriagerEngine:
             sys_p, usr_p = build_triage_prompt(taint_slice)
             model_response_json = self.client.generate_decision(sys_p, usr_p)
 
-        # Если ответ модели не получен (нет клиента или сбой сети) — fail-closed INCONCLUSIVE with 0.0 confidence
+        # If no model response is available (no client or network failure), fail closed: INCONCLUSIVE with 0.0 confidence
         if not model_response_json:
             decision = TriageDecision(
                 status=TriageStatus.INCONCLUSIVE,
@@ -411,7 +411,7 @@ class LLMTriagerEngine:
             self._cache[s_hash] = decision
             return decision
 
-        # Валидация структурированного JSON вывода
+        # Validate the structured JSON output
         try:
             parsed = json.loads(model_response_json)
             raw_status = parsed.get("status", "INCONCLUSIVE")

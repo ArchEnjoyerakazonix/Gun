@@ -95,19 +95,19 @@ def _get_engine_stats() -> tuple[int, int, int]:
         return 0, 0, 0
 
 
-# --- Единственное место, где парсится результат unittest ---
+# --- The single parser for unittest results ---
 def parse_unittest_summary(output: str) -> tuple[bool, int, int]:
     """
-    Разбирает вывод `python -m unittest` вида:
+    Parse `python -m unittest` output of the form:
         Ran 129 tests in 4.321s
         OK
-    или:
+    or:
         Ran 129 tests in 4.321s
         FAILED (failures=3, errors=1)
 
-    Возвращает (passed, passed_count, total). Если формат вывода не
-    распознан (например, суита упала раньше, чем успела что-то прогнать),
-    возвращает (False, 0, 0) — fail-closed, а не "предположим что ОК".
+    Return (passed, passed_count, total). If the output format is not
+    recognized (for example, the suite failed before running any tests),
+    return (False, 0, 0), failing closed instead of assuming success.
     """
     ran_match = re.search(r'Ran (\d+) tests?', output)
     if not ran_match:
@@ -122,7 +122,7 @@ def parse_unittest_summary(output: str) -> tuple[bool, int, int]:
     if "OK" in output:
         return True, total, total
 
-    # Ни "OK", ни "FAILED (...)" не найдено — формат неожиданный, не считаем успехом
+    # Neither "OK" nor "FAILED (...)" was found: treat unexpected output as failure
     return False, 0, total
 
 
@@ -149,7 +149,7 @@ def _load_test_state(engine_dir: str) -> dict | None:
 
 
 def format_test_badge(test_state: dict | None) -> str:
-    """Единственное место, формирующее текст про тесты для заголовка/статуса."""
+    """Single formatter for test information in the header and status."""
     if not test_state:
         return "[dim #8A8A9E]tests: not yet run[/]"
     if test_state.get("interrupted"):
@@ -234,7 +234,7 @@ def print_hermes_screen(target_dir: str, status_msg: str = "Tactical Engine Onli
     
     body.add_row(left_table, right_table)
     
-    # Заголовок теперь берёт статус тестов из test_state, а не из хардкода
+    # Read the test status from test_state instead of hard-coding it
     test_badge = format_test_badge(test_state)
     panel_title = (
         f"[bold #FF1A40]GUN 1.0.0[/] [dim #8A8A9E]·[/] "
@@ -360,7 +360,7 @@ def interactive_cli(target: str | None = None):
     target_dir = os.path.abspath(target or os.getcwd())
     status_msg = "Engine Online · Ready"
     engine_dir = os.path.dirname(os.path.abspath(__file__))
-    test_state = _load_test_state(engine_dir)  # переживает перезапуск процесса
+    test_state = _load_test_state(engine_dir)  # persists across process restarts
     
     def sigint_handler(sig, frame):
         console.print("\n[bold #FF1A40]Shutting down Gun Operator Console... Goodbye.[/]")
