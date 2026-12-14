@@ -45,14 +45,14 @@ class TestGUNv2Integration(unittest.TestCase):
         call_star_args = ast.parse("np.load('weights.npy', *args)").body[0].value
         self.assertTrue(
             HardenedParameterSensitivityValidator.is_sink_actually_dangerous(call_star_args, "numpy.load"),
-            "np.load с *args обязан считаться опасным!"
+            "np.load with *args must be considered unsafe!"
         )
 
         # 2. torch.load(path, **{'weights_only': True}) -> Literal kwargs unfolding -> SAFE
         call_literal_kwargs = ast.parse("torch.load('weights.pt', **{'weights_only': True})").body[0].value
         self.assertFalse(
             HardenedParameterSensitivityValidator.is_sink_actually_dangerous(call_literal_kwargs, "torch.load"),
-            "torch.load с literal **{'weights_only': True} обязан считаться безопасным!"
+            "torch.load with literal **{'weights_only': True} must be considered safe!"
         )
 
     def test_full_sha256_dag_hash(self):

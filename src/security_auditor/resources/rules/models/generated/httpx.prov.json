@@ -8,13 +8,13 @@
   "llm_backend": "null",
   "prompt_version": "1",
   "gate_warnings": [
-    "A2 WARN: FQN 'httpx.delete' уже объявлен в builtin-пакете (двойная регистрация при совместной загрузке).",
-    "A2 WARN: FQN 'httpx.get' уже объявлен в builtin-пакете (двойная регистрация при совместной загрузке).",
-    "A2 WARN: tail-overlap 'httpx.head' с builtin (хвост 'head', CWE совпадает: ['CWE-918']) — допустимо, на ревью.",
-    "A2 WARN: tail-overlap 'httpx.options' с builtin (хвост 'options', CWE совпадает: ['CWE-918']) — допустимо, на ревью.",
-    "A2 WARN: FQN 'httpx.patch' уже объявлен в builtin-пакете (двойная регистрация при совместной загрузке).",
-    "A2 WARN: FQN 'httpx.post' уже объявлен в builtin-пакете (двойная регистрация при совместной загрузке).",
-    "A2 WARN: FQN 'httpx.put' уже объявлен в builtin-пакете (двойная регистрация при совместной загрузке).",
-    "A2 WARN: FQN 'httpx.request' уже объявлен в builtin-пакете (двойная регистрация при совместной загрузке)."
+    "A2 WARN: FQN 'httpx.delete' is already declared in a built-in package (duplicate registration when loaded together).",
+    "A2 WARN: FQN 'httpx.get' is already declared in a built-in package (duplicate registration when loaded together).",
+    "A2 WARN: tail overlap 'httpx.head' with built-in (tail 'head', matching CWE: ['CWE-918']) — allowed, review recommended.",
+    "A2 WARN: tail overlap 'httpx.options' with built-in (tail 'options', matching CWE: ['CWE-918']) — allowed, review recommended.",
+    "A2 WARN: FQN 'httpx.patch' is already declared in a built-in package (duplicate registration when loaded together).",
+    "A2 WARN: FQN 'httpx.post' is already declared in a built-in package (duplicate registration when loaded together).",
+    "A2 WARN: FQN 'httpx.put' is already declared in a built-in package (duplicate registration when loaded together).",
+    "A2 WARN: FQN 'httpx.request' is already declared in a built-in package (duplicate registration when loaded together)."
   ]
 }
