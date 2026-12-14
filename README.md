@@ -1,11 +1,95 @@
 # GUN
 
-Python security analysis with reproducible benchmarks.
+**Security analysis for Python repositories and AI libraries.**
 
 GUN follows source-to-sink data flow across Python modules, applies declarative
 framework models, and produces text, JSON, or SARIF reports. Findings distinguish
 observed taint flow, conditional assumptions, and heuristic candidates. They
 require review; a finding is not automatically a confirmed vulnerability.
+It is designed to help developers find security-sensitive flows in application
+and library code, including AI and machine-learning workflows such as model
+loading and deserialization. It also models common Python web frameworks and
+exports findings for local review or CI.
+
+## Benchmarks and comparison
+
+GUN is developed against labeled vulnerable **and safe** examples. We measure
+both missed vulnerabilities and false alarms: a useful security tool needs to
+find dangerous paths without treating every use of a sensitive API as a proven
+exploit. Results below describe specific test sets and configurations, not a
+promise of coverage on a new repository.
+
+### Reproducible compact corpus
+
+The source distribution includes five compact corpora with **210 cases**. The
+current cross-module engine is evaluated against each case's expected outcome;
+the results below are from the checked-in [cross-module report](benchmarks/results/cross-module.json).
+
+| Corpus | Cases | True positives | False positives | True negatives | False negatives |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| v1 | 50 | 27 | 3 | 20 | 0 |
+| v2 | 30 | 13 | 3 | 14 | 0 |
+| v21 | 20 | 10 | 1 | 9 | 0 |
+| v22 | 100 | 10 | 0 | 90 | 0 |
+| CVE-inspired examples | 10 | 5 | 0 | 5 | 0 |
+| **Total** | **210** | **65** | **7** | **138** | **0** |
+
+That is **90.3% precision** (65/72 reported positives) and **100% recall**
+(65/65 labeled positives) on this corpus. These fixtures were used during GUN's
+development; the CVE-inspired examples are simplified and are not verified
+upstream vulnerability snapshots. These numbers do **not** establish real-world
+recall or precision on unseen code.
+
+To reproduce the current-engine results from a source checkout:
+
+```bash
+python -m pip install -e .
+python -m benchmarks.runners.evaluate --engine cross-module --output /tmp/gun-benchmark.json
+```
+
+The report includes the engine, Python version, corpus digest, confusion matrix,
+and per-corpus metrics. Without `--engine cross-module`, the evaluator uses the
+legacy reference engine. See [benchmark methodology](docs/benchmarks.md) and
+[data provenance](docs/data-provenance.md).
+
+### Historical comparison with other scanners
+
+A project-run comparison dated **2026-09-05** evaluated GUN v2 at development
+commit `230aaf6`, Semgrep 1.174.0, Bandit 1.9.4, and CodeQL 2.26.4 against a
+24-case corpus based on published Python CVEs. Under its strict scoring rule,
+a finding counted when it matched the labeled function and CWE family:
+
+| Tool and configuration | Matched labeled cases |
+| --- | ---: |
+| GUN v2, historical development build | 6 / 24 |
+| Semgrep, `p/python` + `p/security-audit` | 3 / 24 |
+| Bandit 1.9.4 | 2 / 24 |
+| CodeQL, `python-security-extended.qls` | 1 / 23 analyzed |
+
+The CodeQL database build failed for one of the 24 cases. CodeQL analyzed each
+available repository and results were filtered to the labeled file; the GUN
+harness analyzed single files. These differences matter when interpreting the
+comparison. All tools missed cases, including GUN: **6/24 is 25% recall on this
+historical set**.
+
+This is **historical project-run evidence, not an independent head-to-head
+validation of the current release**. GUN was adjusted using cases from this
+corpus, the original raw source snapshots and scanner outputs are not included
+in this public repository, and the experiment has not been reproduced from this
+checkout. It cannot establish that GUN is generally better than these tools or
+represent every configuration of them. The repository includes runners for
+new comparisons; see [how to configure external baselines](docs/benchmarks.md).
+A fresh, held-out corpus and archived inputs, tool versions, settings, and raw
+outputs are needed for a current, independently reproducible comparison.
+
+### Why consider GUN?
+
+GUN focuses on tracing data across Python modules and modeling security-relevant
+framework and AI-library operations. Its evidence tiers separate traced flows,
+conditional findings, and audit candidates, while JSON and SARIF make findings
+available to existing review workflows. Those are reasons to **try it on your
+own code and compare its findings**, including alongside other scanners; the
+benchmarks above are not a reason to assume one tool catches everything.
 
 ## Install
 
