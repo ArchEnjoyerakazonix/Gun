@@ -25,6 +25,7 @@ class SinkEffect:
     suppress_if_capabilities: Tuple[str, ...] = ()
     requires_capabilities: Tuple[str, ...] = ()
     safe_keyword_values: Mapping[str, Tuple[str, ...]] = ()
+    unsafe_keyword_values: Mapping[str, Tuple[str, ...]] = ()
     configuration_sink: bool = False
     requires_pinned_revision: bool = False
 
@@ -36,6 +37,7 @@ TYPE_ALIASES: Mapping[str, str] = {
     "fastapi.responses.FileResponse": "starlette.responses.FileResponse",
     "fastapi.responses.HTMLResponse": "starlette.responses.HTMLResponse",
     "flask.Request": "flask.wrappers.Request",
+    "flask.app.Flask": "flask.Flask",
     "django.http.request.HttpRequest": "django.http.HttpRequest",
     "sqlalchemy.engine.base.Connection": "sqlalchemy.engine.Connection",
     "sqlalchemy.engine.base.Engine": "sqlalchemy.engine.Engine",
@@ -55,6 +57,14 @@ CALL_RESULT_TYPES: Mapping[str, Tuple[str, ...]] = {
     "starlette.requests.Request": ("starlette.requests.Request",),
     "fastapi.Request": ("starlette.requests.Request",),
     "flask.Request": ("flask.wrappers.Request",),
+    "flask.Flask": ("flask.Flask",),
+    "flask.app.Flask": ("flask.Flask",),
+    "connexion.App": ("flask.Flask",),
+    "connexion.FlaskApp": ("flask.Flask",),
+    "re.compile": ("re.Pattern",),
+    "xml.etree.ElementTree.fromstring": ("xml.etree.ElementTree.Element",),
+    "xml.etree.ElementTree.XML": ("xml.etree.ElementTree.Element",),
+    "xml.etree.ElementTree.parse": ("xml.etree.ElementTree.ElementTree",),
 }
 
 # HTTP clients (SSRF surface) and cache/queue infrastructure factories.
@@ -79,6 +89,9 @@ CALL_RESULT_TYPES = dict(CALL_RESULT_TYPES, **{
     "tarfile.TarFile": ("tarfile.TarFile",),
     "zipfile.ZipFile": ("zipfile.ZipFile",),
     "zipfile.ZipFile.open": ("zipfile.ZipFile",),
+    "lxml.etree.parse": ("lxml.etree._ElementTree",),
+    "lxml.etree.fromstring": ("lxml.etree._Element",),
+    "lxml.etree.XML": ("lxml.etree._Element",),
 })
 
 # Calling an object with one of these inferred types returns the mapped type.
@@ -105,6 +118,8 @@ METHOD_RESULT_TYPES: Mapping[Tuple[str, str], Tuple[str, ...]] = {
     ("flask.wrappers.Request", "values"): ("werkzeug.datastructures.CombinedMultiDict",),
     ("flask.wrappers.Request", "files"): ("werkzeug.datastructures.ImmutableMultiDict",),
     ("werkzeug.datastructures.ImmutableMultiDict", "get"): ("werkzeug.datastructures.FileStorage",),
+    ("lxml.etree._ElementTree", "getroot"): ("lxml.etree._Element",),
+    ("xml.etree.ElementTree.ElementTree", "getroot"): ("xml.etree.ElementTree.Element",),
 }
 
 # Accessing these attributes yields attacker-controlled request data.
@@ -178,6 +193,10 @@ EXACT_SINKS: Mapping[str, Tuple[SinkEffect, ...]] = {
     "django.http.HttpResponsePermanentRedirect": (SinkEffect("open_redirect", "CWE-601", "MEDIUM", (0,)),),
     "django.utils.safestring.mark_safe": (SinkEffect("cross_site_scripting", "CWE-79", "HIGH", (0,)),),
     "django.db.models.expressions.RawSQL": (SinkEffect("sql_injection", "CWE-89", "HIGH", (0,), ("sql",)),),
+    # Compiled XPath expressions parse the expression argument as code; XPath
+    # variables supplied later are data and must not be treated as expressions.
+    "lxml.etree.XPath": (SinkEffect("xpath_injection", "CWE-643", "HIGH", (0,), ("path",)),),
+    "lxml.etree.ETXPath": (SinkEffect("xpath_injection", "CWE-643", "HIGH", (0,), ("path",)),),
     "flask.redirect": (SinkEffect("open_redirect", "CWE-601", "MEDIUM", (0,), ("location",)),),
     "flask.render_template_string": (SinkEffect("cross_site_scripting", "CWE-79", "HIGH", (0,), ("source",)),),
     "flask.send_file": (SinkEffect("path_traversal", "CWE-22", "HIGH", (0,), ("path_or_file",)),),

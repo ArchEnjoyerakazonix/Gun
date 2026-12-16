@@ -125,3 +125,20 @@ class TestAiohttpNegatives(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+def test_aiohttp_annotation_coverage():
+    engine = CrossModuleTaintEngine()
+    engine.analyze_source_code("""
+from aiohttp import web as w
+routes = w.RouteTableDef()
+@routes.get("/")
+@routes.get("/home")
+async def home(req): pass
+@routes.post("/")
+async def save(req: w.Request): pass
+routes = OtherTable()
+@routes.get("/other")
+async def unrelated(req): pass
+""")
+    assert engine.stats()["aiohttp_route_parameters"] == {"annotated": 1, "unannotated": 1}

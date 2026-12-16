@@ -1,0 +1,423 @@
+{
+  "method": "file-level exact-CWE presence per labeled case; not an official OWASP scorecard",
+  "excluded_incomplete_gun_cases": [],
+  "cases": 1230,
+  "positive_cases": 452,
+  "negative_cases": 778,
+  "tools": {
+    "gun-strict": {
+      "tp": 116,
+      "fp": 102,
+      "tn": 676,
+      "fn": 336,
+      "precision": 0.5321100917431193,
+      "recall": 0.25663716814159293,
+      "false_positive_rate": 0.13110539845758354,
+      "raw_findings": 218,
+      "untagged_findings": 0,
+      "findings_outside_labeled_cases": 0,
+      "per_category": {
+        "cmdi": {
+          "tp": 9,
+          "fp": 0,
+          "tn": 7,
+          "fn": 4
+        },
+        "codeinj": {
+          "tp": 13,
+          "fp": 18,
+          "tn": 15,
+          "fn": 7
+        },
+        "deserialization": {
+          "tp": 14,
+          "fp": 5,
+          "tn": 31,
+          "fn": 4
+        },
+        "hash": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 80,
+          "fn": 71
+        },
+        "ldapi": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 13,
+          "fn": 16
+        },
+        "pathtraver": {
+          "tp": 38,
+          "fp": 31,
+          "tn": 72,
+          "fn": 27
+        },
+        "redirect": {
+          "tp": 10,
+          "fp": 11,
+          "tn": 10,
+          "fn": 3
+        },
+        "securecookie": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 15,
+          "fn": 24
+        },
+        "sqli": {
+          "tp": 3,
+          "fp": 0,
+          "tn": 11,
+          "fn": 2
+        },
+        "trustbound": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 19,
+          "fn": 18
+        },
+        "weakrand": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 227,
+          "fn": 99
+        },
+        "xpathi": {
+          "tp": 22,
+          "fp": 29,
+          "tn": 106,
+          "fn": 29
+        },
+        "xss": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 58,
+          "fn": 31
+        },
+        "xxe": {
+          "tp": 7,
+          "fp": 8,
+          "tn": 12,
+          "fn": 1
+        }
+      },
+      "f1": 0.34626865671641793
+    },
+    "gun-all": {
+      "tp": 189,
+      "fp": 102,
+      "tn": 676,
+      "fn": 263,
+      "precision": 0.6494845360824743,
+      "recall": 0.41814159292035397,
+      "false_positive_rate": 0.13110539845758354,
+      "raw_findings": 291,
+      "untagged_findings": 0,
+      "findings_outside_labeled_cases": 0,
+      "per_category": {
+        "cmdi": {
+          "tp": 9,
+          "fp": 0,
+          "tn": 7,
+          "fn": 4
+        },
+        "codeinj": {
+          "tp": 13,
+          "fp": 18,
+          "tn": 15,
+          "fn": 7
+        },
+        "deserialization": {
+          "tp": 14,
+          "fp": 5,
+          "tn": 31,
+          "fn": 4
+        },
+        "hash": {
+          "tp": 71,
+          "fp": 0,
+          "tn": 80,
+          "fn": 0
+        },
+        "ldapi": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 13,
+          "fn": 16
+        },
+        "pathtraver": {
+          "tp": 38,
+          "fp": 31,
+          "tn": 72,
+          "fn": 27
+        },
+        "redirect": {
+          "tp": 10,
+          "fp": 11,
+          "tn": 10,
+          "fn": 3
+        },
+        "securecookie": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 15,
+          "fn": 24
+        },
+        "sqli": {
+          "tp": 5,
+          "fp": 0,
+          "tn": 11,
+          "fn": 0
+        },
+        "trustbound": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 19,
+          "fn": 18
+        },
+        "weakrand": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 227,
+          "fn": 99
+        },
+        "xpathi": {
+          "tp": 22,
+          "fp": 29,
+          "tn": 106,
+          "fn": 29
+        },
+        "xss": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 58,
+          "fn": 31
+        },
+        "xxe": {
+          "tp": 7,
+          "fp": 8,
+          "tn": 12,
+          "fn": 1
+        }
+      },
+      "f1": 0.5087483176312247
+    },
+    "bandit": {
+      "tp": 108,
+      "fp": 25,
+      "tn": 753,
+      "fn": 344,
+      "precision": 0.8120300751879699,
+      "recall": 0.23893805309734514,
+      "false_positive_rate": 0.032133676092544985,
+      "raw_findings": 533,
+      "untagged_findings": 0,
+      "findings_outside_labeled_cases": 0,
+      "per_category": {
+        "cmdi": {
+          "tp": 13,
+          "fp": 7,
+          "tn": 0,
+          "fn": 0
+        },
+        "codeinj": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 33,
+          "fn": 20
+        },
+        "deserialization": {
+          "tp": 13,
+          "fp": 7,
+          "tn": 29,
+          "fn": 5
+        },
+        "hash": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 80,
+          "fn": 71
+        },
+        "ldapi": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 13,
+          "fn": 16
+        },
+        "pathtraver": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 103,
+          "fn": 65
+        },
+        "redirect": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 21,
+          "fn": 13
+        },
+        "securecookie": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 15,
+          "fn": 24
+        },
+        "sqli": {
+          "tp": 5,
+          "fp": 11,
+          "tn": 0,
+          "fn": 0
+        },
+        "trustbound": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 19,
+          "fn": 18
+        },
+        "weakrand": {
+          "tp": 77,
+          "fp": 0,
+          "tn": 227,
+          "fn": 22
+        },
+        "xpathi": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 135,
+          "fn": 51
+        },
+        "xss": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 58,
+          "fn": 31
+        },
+        "xxe": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 20,
+          "fn": 8
+        }
+      },
+      "f1": 0.36923076923076925
+    },
+    "semgrep": {
+      "tp": 71,
+      "fp": 73,
+      "tn": 705,
+      "fn": 381,
+      "precision": 0.4930555555555556,
+      "recall": 0.1570796460176991,
+      "false_positive_rate": 0.09383033419023136,
+      "raw_findings": 3526,
+      "untagged_findings": 2914,
+      "findings_outside_labeled_cases": 0,
+      "per_category": {
+        "cmdi": {
+          "tp": 13,
+          "fp": 7,
+          "tn": 0,
+          "fn": 0
+        },
+        "codeinj": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 33,
+          "fn": 20
+        },
+        "deserialization": {
+          "tp": 18,
+          "fp": 12,
+          "tn": 24,
+          "fn": 0
+        },
+        "hash": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 80,
+          "fn": 71
+        },
+        "ldapi": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 13,
+          "fn": 16
+        },
+        "pathtraver": {
+          "tp": 2,
+          "fp": 2,
+          "tn": 101,
+          "fn": 63
+        },
+        "redirect": {
+          "tp": 1,
+          "fp": 1,
+          "tn": 20,
+          "fn": 12
+        },
+        "securecookie": {
+          "tp": 24,
+          "fp": 15,
+          "tn": 0,
+          "fn": 0
+        },
+        "sqli": {
+          "tp": 5,
+          "fp": 0,
+          "tn": 11,
+          "fn": 0
+        },
+        "trustbound": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 19,
+          "fn": 18
+        },
+        "weakrand": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 227,
+          "fn": 99
+        },
+        "xpathi": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 135,
+          "fn": 51
+        },
+        "xss": {
+          "tp": 0,
+          "fp": 16,
+          "tn": 42,
+          "fn": 31
+        },
+        "xxe": {
+          "tp": 8,
+          "fp": 20,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      "f1": 0.23825503355704697
+    }
+  },
+  "run": {
+    "date": "2026-12-16",
+    "benchmark_python_commit": "f1291485808b66e20ddb6b01b10dc71b3df8c8ba",
+    "expected_csv_sha256": "6396f37c97cfd0c018db3d8750095ce6c678a083f83620cfb3e88fe27a46bb0c",
+    "gun": "dccbb9f + local working tree, full directory, --no-sca --no-cache --json-report --finding-tier all",
+    "gun_source_hash_method": "cd gun && find src \\( -name \"*.py\" -o -name \"*.yaml\" \\) | LC_ALL=C sort | xargs sha256sum | sha256sum",
+    "gun_source_sha256": "bcc6a13824d723fb44a832aadaefe4af2447d1d244747f3b4502be860a4a678d",
+    "bandit": "1.9.4 defaults",
+    "semgrep": "1.189.0",
+    "semgrep_python_rules_commit": "42b26ef1bb1f6335270e25cc27133deb16edd416",
+    "scorer_sha256": "6248d78157a1d7fadea0c0e9ed059ee2ce0339e6c8ca8d15ee0060416648b0a7",
+    "analysis_complete": true,
+    "raw_report_sha256": {
+      "gun": "9ac2dd6d609f0c609546f02a79f02e2ab40ea05572ddfd06dbbb5b8ef3461dad",
+      "bandit": "b6e60b12f23676b9a58de7a4ad1f6744ef876136f1c080bed89074e294e9039b",
+      "semgrep": "f0ca42f18bf7d41b0dabbf39e4b1fb4433b0a76edf8e1740c7fa24be75bcd7ef"
+    }
+  }
+}

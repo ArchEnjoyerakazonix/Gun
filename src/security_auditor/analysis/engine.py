@@ -56,9 +56,18 @@ from .values import (BOTTOM, HOST_CONST, HOST_TAINTED, HOST_UNKNOWN,
                      VALUE_IN_CONST_ALLOWLIST, PATH_IN_ALLOWLIST,
                      KEY_IN_ALLOWLIST, URL_HOST_IN_ALLOWLIST,
                      TOP, TOP_MARK, canonicalize_host_or_ip, is_loopback_or_internal_ip,
-                     MAX_HEAP_OBJECTS_PER_FUNCTION, MAX_CALLABLES)
+                     MAX_HEAP_OBJECTS_PER_FUNCTION, MAX_CALLABLES, MAX_CONSTANTS_PER_VALUE)
 from .summaries import FunctionSummary, extract_function_summary
 from .v2 import HardenedParameterSensitivityValidator
+
+try:
+    from .secrets import redact_secrets_in_text, scan_module_secrets
+    from .redos import is_catastrophic_regex
+    from .framework_checks import scan_module_framework_checks
+except Exception:  # pragma: no cover - relative fallback
+    from security_auditor.analysis.secrets import redact_secrets_in_text, scan_module_secrets
+    from security_auditor.analysis.redos import is_catastrophic_regex
+    from security_auditor.analysis.framework_checks import scan_module_framework_checks
 
 try:  # normal package import
     from security_auditor.taint.ir import TaintFinding, TaintNode, TaintNodeType
@@ -79,6 +88,7 @@ except Exception:
 #: Names that actually resolve (via canonicalize / lookup_class /
 #: resolve_method) are added separately and are not affected by this.
 MAX_SYNTHETIC_ATTR_DEPTH = 8
+_HEAP_ABSENT = object()
 
 #: Absolute ceiling on fixpoint rounds, regardless of the adaptive budget.
 #: Guards against pathological call graphs while still being far above the
@@ -226,8 +236,12 @@ class CrossModuleTaintEngine:
         #: Invalidated with the index: repo-defined tails gate library tail
         #: matching, so a stale cache would leak across analyses.
         self._repo_tails_cache = None
+        self._literal_bindings: Dict[str, Set[str]] = {}
         self.heap_in: Dict[Tuple[str, str], Value] = {}
         self.heap_out: Dict[Tuple[str, str], Value] = {}
+        self._heap_undo_stack: List[Dict[Tuple[str, str], Any]] = []
+        self._summary_node_cache: Dict[int, FunctionSummary] = {}
+        self._tainted_rng_modules: Dict[str, List[TaintFact]] = {}
         self.params_in: Dict[CtxKey, Dict[str, Value]] = {}
         self.params_out: Dict[CtxKey, Dict[str, Value]] = {}
         self.returns_in: Dict[CtxKey, Value] = {}
@@ -259,15 +273,22 @@ class CrossModuleTaintEngine:
 
     def _function_summary(self, info: FunctionInfo) -> FunctionSummary:
         """Reuse structural summaries for identical vendored/generated ASTs."""
+        node_id = id(info.node)
+        cached = self._summary_node_cache.get(node_id)
+        if cached is not None:
+            return cached
         try:
             fingerprint = ast.dump(info.node, annotate_fields=True,
                                    include_attributes=False)
         except Exception:
-            return extract_function_summary(info)
+            summary = extract_function_summary(info)
+            self._summary_node_cache[node_id] = summary
+            return summary
         cached = self._summary_fingerprint_cache.get(fingerprint)
         if cached is None:
             cached = extract_function_summary(info)
             self._summary_fingerprint_cache[fingerprint] = cached
+        self._summary_node_cache[node_id] = cached
         return cached
 
     # ------------------------------------------------------------ public API
@@ -469,7 +490,7 @@ class CrossModuleTaintEngine:
         # +3: one round to seed sources, one to settle the heap after the last
         # summary lands, one to detect stability.
         planned = depth + 3
-        self.max_rounds = max(self.max_rounds, 6,
+        self.max_rounds = max(self.max_rounds, MAX_CONSTANTS_PER_VALUE + 2,
                              min(MAX_ROUNDS_CEILING, planned))
         if not self._explicit_max_loops:
             # Loop bodies propagate one assignment-chain step per abstract
@@ -642,14 +663,14 @@ class CrossModuleTaintEngine:
             self.returns_out.pop((info.fqn, NO_CTX), None)
             self._analyze_unit(info)
             summary_changed = before_returns != self.returns_out.get((info.fqn, NO_CTX))
-            state_changed = (before_heap != self.heap_out or
-                             before_params != self.params_out or
-                             before_globals != self.globals_out or
-                             before_closure != self.closure_out or
-                             before_persist != self.persist_out)
+            heap_changed = before_heap != self.heap_out
             new_edges = set(self.callgraph.edges.get(info.fqn, ())) - old_edges
             invalidated = set()
-            if summary_changed or (before_heap != self.heap_out or before_globals != self.globals_out or before_closure != self.closure_out or before_persist != self.persist_out):
+            # A unit can read back its own field writes without a call edge.
+            if heap_changed:
+                invalidated.add(info.fqn)
+            if (summary_changed or heap_changed or before_globals != self.globals_out
+                    or before_closure != self.closure_out or before_persist != self.persist_out):
                 invalidated.update(self.callgraph.reverse.get(info.fqn, ()))
             if before_params != self.params_out:
                 for callee_key, pmap in self.params_out.items():
@@ -753,6 +774,9 @@ class CrossModuleTaintEngine:
 
     # ----------------------------------------------------------- unit driver
     def _analyze_unit(self, info: FunctionInfo) -> None:
+        if self.reporting and info.is_module and isinstance(info.node, ast.Module):
+            self._scan_module_secrets(info)
+            self._scan_module_framework_checks(info)
         frame = Frame(info=info, module=info.module, file=info.file)
         env = self._entry_env(info, frame)
         body = list(getattr(info.node, "body", []) or [])
@@ -813,6 +837,38 @@ class CrossModuleTaintEngine:
             return False
         tail = dotted_name(default.func).rsplit(".", 1)[-1]
         return tail in self._FRAMEWORK_DEFAULT_MARKERS
+
+    def _local_literal_parameters(self, info: FunctionInfo) -> Set[str]:
+        """Prove literal bindings only for non-escaping nested helpers."""
+        parent = self.index.functions.get(info.fqn.rpartition(".")[0])
+        if (not parent or parent.module != info.module or info.is_method
+                or info.node.decorator_list or info.node not in parent.node.body):
+            return set()
+        candidates = set(info.positional + info.kwonly)
+        references = set()
+        direct = set()
+        for node in ast.walk(parent.node):
+            if isinstance(node, ast.Name) and node.id == info.name:
+                references.add(node)
+            if isinstance(node, (ast.Global, ast.Nonlocal)) and info.name in node.names:
+                return set()
+            if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name):
+                continue
+            if node.func.id in {"locals", "vars", "eval", "exec"}:
+                return set()
+            if node.func.id != info.name:
+                continue
+            if (any(isinstance(arg, ast.Starred) for arg in node.args)
+                    or any(kw.arg is None for kw in node.keywords)):
+                return set()
+            direct.add(node.func)
+            bound = dict(zip(info.positional, node.args))
+            bound.update({kw.arg: kw.value for kw in node.keywords})
+            candidates.intersection_update(
+                name for name, value in bound.items() if isinstance(value, ast.Constant))
+            if not candidates:
+                return set()
+        return candidates if direct and references == direct else set()
 
     def _entry_env(self, info: FunctionInfo, frame: Frame) -> Env:
         env: Env = {}
@@ -881,7 +937,11 @@ class CrossModuleTaintEngine:
                 env[dep_param] = self._pruned_join(dep_param, env.get(dep_param, BOTTOM), self.returns_in[(canon_dep, NO_CTX)])
 
         if self.assume_params_tainted:
+            if info.fqn not in self._literal_bindings:
+                self._literal_bindings[info.fqn] = self._local_literal_parameters(info)
             for name in info.positional + info.kwonly:
+                if name in self._literal_bindings[info.fqn]:
+                    continue
                 mark = TaintMark(kind=f"param:{name}", file=info.file,
                                  line=info.lineno,
                                  snippet=f"def {info.name}(...{name}...)")
@@ -975,6 +1035,13 @@ class CrossModuleTaintEngine:
 
     def _restore_stores(self, state):
         heap, globals_, closures, persist = state
+        undo_stack = getattr(self, "_heap_undo_stack", None)
+        if undo_stack and heap != self.heap_out:
+            top = undo_stack[-1]
+            for k in set(self.heap_out) | set(heap):
+                cur_v = self.heap_out.get(k, _HEAP_ABSENT)
+                if cur_v != heap.get(k, _HEAP_ABSENT):
+                    top.setdefault(k, cur_v)
         self.heap_out = dict(heap)
         self.globals_out = {k: dict(v) for k, v in globals_.items()}
         self.closure_out = {k: dict(v) for k, v in closures.items()}
@@ -1379,13 +1446,58 @@ class CrossModuleTaintEngine:
                 env_f = self._refine_condition(stmt.test, False, copy_env(env), frame)
                 return self._exec_body(stmt.orelse, env_f, frame)
 
-            env_t = self._refine_condition(stmt.test, True, copy_env(env), frame)
-            env_f = self._refine_condition(stmt.test, False, copy_env(env), frame)
-            branch_t = self._exec_body(stmt.body, env_t, frame)
-            branch_f = self._exec_body(stmt.orelse, env_f, frame)
+            undo_t: Dict[Tuple[str, str], Any] = {}
+            self._heap_undo_stack.append(undo_t)
+            try:
+                env_t = self._refine_condition(stmt.test, True, copy_env(env), frame)
+                branch_t = self._exec_body(stmt.body, env_t, frame)
+            finally:
+                self._heap_undo_stack.pop()
+            written_t = {k: self.heap_out.get(k, _HEAP_ABSENT) for k in undo_t}
+            for k, old_v in undo_t.items():
+                if old_v is _HEAP_ABSENT:
+                    self.heap_out.pop(k, None)
+                else:
+                    self.heap_out[k] = old_v
+
+            undo_f: Dict[Tuple[str, str], Any] = {}
+            self._heap_undo_stack.append(undo_f)
+            try:
+                env_f = self._refine_condition(stmt.test, False, copy_env(env), frame)
+                branch_f = self._exec_body(stmt.orelse, env_f, frame)
+            finally:
+                self._heap_undo_stack.pop()
 
             t_term = self._body_terminates(stmt.body)
             f_term = self._body_terminates(stmt.orelse)
+            dirty = set(undo_t) | set(undo_f)
+            parent_undo = self._heap_undo_stack[-1] if self._heap_undo_stack else None
+            for k in dirty:
+                pre_v = undo_t[k] if k in undo_t else undo_f[k]
+                if parent_undo is not None:
+                    parent_undo.setdefault(k, pre_v)
+                v_t = written_t[k] if k in written_t else pre_v
+                v_f = self.heap_out.get(k, _HEAP_ABSENT)
+                if t_term and not f_term:
+                    out_v = v_f
+                    if k[0].startswith(("cls:", "mod:")) and v_t is not _HEAP_ABSENT:
+                        out_v = v_t.join(out_v) if out_v is not _HEAP_ABSENT else v_t
+                elif f_term and not t_term:
+                    out_v = v_t
+                    if k[0].startswith(("cls:", "mod:")) and v_f is not _HEAP_ABSENT:
+                        out_v = v_f.join(out_v) if out_v is not _HEAP_ABSENT else v_f
+                else:
+                    if v_t is not _HEAP_ABSENT and v_f is not _HEAP_ABSENT:
+                        out_v = v_t.join(v_f)
+                    elif v_t is not _HEAP_ABSENT:
+                        out_v = v_t
+                    else:
+                        out_v = v_f
+                if out_v is _HEAP_ABSENT:
+                    self.heap_out.pop(k, None)
+                else:
+                    self.heap_out[k] = out_v
+
             if t_term and not f_term:
                 return branch_f
             if f_term and not t_term:
@@ -1669,6 +1781,28 @@ class CrossModuleTaintEngine:
             else:
                 result[name] = env_a[name] if name in env_a else env_b[name]
         return result
+
+    @staticmethod
+    def _merge_heap(heap_a: Dict[Tuple[str, str], Value],
+                    heap_b: Dict[Tuple[str, str], Value]) -> Dict[Tuple[str, str], Value]:
+        """Join two branch heaps key-by-key without allowing one branch to overwrite the other."""
+        merged: Dict[Tuple[str, str], Value] = {}
+        for key in set(heap_a.keys()) | set(heap_b.keys()):
+            if key in heap_a and key in heap_b:
+                merged[key] = heap_a[key].join(heap_b[key])
+            else:
+                merged[key] = heap_a[key] if key in heap_a else heap_b[key]
+        return merged
+
+    @staticmethod
+    def _preserve_interproc_heap(live_heap: Dict[Tuple[str, str], Value],
+                                 term_heap: Dict[Tuple[str, str], Value]) -> Dict[Tuple[str, str], Value]:
+        """Restore live branch heap while retaining class/module-level writes from a terminating branch."""
+        out = dict(live_heap)
+        for key, val in term_heap.items():
+            if key[0].startswith(("cls:", "mod:")):
+                out[key] = val.join(out[key]) if key in out else val
+        return out
     def _assign(self, target: ast.expr, value: Value, env: Env, frame: Frame,
                 value_node: Optional[ast.expr] = None) -> Env:
         if isinstance(target, ast.Name):
@@ -1937,12 +2071,16 @@ class CrossModuleTaintEngine:
         return out
 
     def _heap_write(self, objs, field_name: str, value: Value, strong: bool = False) -> None:
+        undo_stack = getattr(self, "_heap_undo_stack", None)
+        undo_top = undo_stack[-1] if undo_stack else None
         for obj in objs:
             key = (obj, field_name)
+            if undo_top is not None:
+                undo_top.setdefault(key, self.heap_out.get(key, _HEAP_ABSENT))
             if strong:
                 self.heap_out[key] = value
             else:
-                if not value.is_tainted and not value.objs and not value.callables and not value.constants:
+                if not value.is_tainted and not value.objs and not value.callables and not value.constants and not value.constants_widened:
                     self.heap_out.setdefault(key, BOTTOM)
                 else:
                     prev = self.heap_out.get(key)
@@ -2048,8 +2186,7 @@ class CrossModuleTaintEngine:
             right = self._eval(node.right, env, frame)
             out = left.taint_only().join(right.taint_only())
             if isinstance(node.op, ast.Add) and left.constants and right.constants:
-                consts = [f"{l}{r}" for l in left.constants for r in right.constants]
-                out = out.set_constants(consts)
+                out = out.concatenate((left, right))
             shapes = self._binop_urls(node, left, right)
             return out.with_urls(shapes) if shapes else out
         if isinstance(node, ast.BoolOp):
@@ -2086,12 +2223,13 @@ class CrossModuleTaintEngine:
         if isinstance(node, ast.IfExp):
             self._eval(node.test, env, frame)
             truth = self._static_truth(node.test)
-            if truth is True:
-                env_t = self._refine_condition(node.test, True, copy_env(env), frame)
-                return self._eval(node.body, env_t, frame)
-            if truth is False:
-                env_f = self._refine_condition(node.test, False, copy_env(env), frame)
-                return self._eval(node.orelse, env_f, frame)
+            if truth is not None:
+                # Only one path runs. Propagate its assignments to the caller.
+                selected = node.body if truth else node.orelse
+                branch = self._refine_condition(node.test, truth, copy_env(env), frame)
+                result = self._eval(selected, branch, frame)
+                env.update(branch)
+                return result
             snapshot = (self._may_write_stores(node.body)
                         or self._may_write_stores(node.orelse))
             before = self._snapshot_stores() if snapshot else None
@@ -2110,9 +2248,7 @@ class CrossModuleTaintEngine:
             parts = [self._eval(v, env, frame) for v in node.values]
             out = join_all(v.taint_only() for v in parts)
             if all(v.constants for v in parts):
-                import itertools
-                combos = ["".join(c) for c in itertools.product(*(list(v.constants) for v in parts))]
-                out = out.set_constants(combos)
+                out = out.concatenate(parts)
             shapes = self._joinedstr_urls(node, parts)
             return out.with_urls(shapes) if shapes else out
         if isinstance(node, ast.FormattedValue):
@@ -2306,7 +2442,10 @@ class CrossModuleTaintEngine:
             if callable_fqn.count(".") < MAX_SYNTHETIC_ATTR_DEPTH:
                 callables.add(f"{callable_fqn}.{node.attr}")
             canon_attr = self.index.canonicalize(f"{callable_fqn}.{node.attr}", frame.module)
-            if canon_attr:
+            if canon_attr and (callable_fqn.count(".") < MAX_SYNTHETIC_ATTR_DEPTH
+                               or canon_attr in self.index.functions
+                               or canon_attr in self.index.classes
+                               or canon_attr in self.index.modules):
                 callables.add(canon_attr)
             method_cls = self.index.lookup_class(callable_fqn)
             if method_cls is not None:
@@ -2420,6 +2559,41 @@ class CrossModuleTaintEngine:
             callable_types = env[func.id].types
 
         canon_names, targets = self._resolve_callee(func, env, frame, receiver)
+
+        # ConfigParser is a mutable key/value container. Preserve stored taint
+        # per instance; interpolation and unknown option names can read other
+        # fields, so reads conservatively join all values for that instance.
+        config_types = {"configparser.ConfigParser", "configparser.RawConfigParser"}
+        if canon_names & config_types and not targets:
+            obj = obj_alloc(frame.file, node.lineno, getattr(node, "col_offset", 0))
+            frame.heap_objects.add(obj)
+            return Value().with_objs([obj]).with_types(canon_names & config_types).join(all_args)
+        if receiver is not None and receiver.objs and receiver.types & config_types:
+            section = positional[0].constants if len(positional) > 0 else frozenset()
+            option = positional[1].constants if len(positional) > 1 else frozenset()
+            config_key = None
+            if (len(section) == len(option) == 1 and not positional[0].is_tainted
+                    and not positional[1].is_tainted):
+                config_key = "config:" + repr((next(iter(section)), next(iter(option)).lower()))
+            if attr == "set" and (len(positional) >= 3 or "value" in keywords):
+                value = positional[2] if len(positional) >= 3 else keywords["value"]
+                self._heap_write(receiver.objs, config_key or UNKNOWN_FIELD, value)
+                return BOTTOM
+            if attr in ("get", "getint", "getfloat", "getboolean"):
+                specific = self._heap_read(receiver.objs, config_key) if config_key else BOTTOM
+                for obj in receiver.objs:
+                    specific = specific.join(self.heap_out.get((obj, UNKNOWN_FIELD), BOTTOM))
+                # Only an exact, untainted constant without interpolation can
+                # exclude other options. Unknown/interpolated values may refer
+                # to defaults or other sections and require the whole object.
+                if not (specific.constants and not specific.is_tainted
+                        and all("%" not in item and "$" not in item
+                                for item in specific.constants)):
+                    specific = specific.join(self._heap_read(receiver.objs, UNKNOWN_FIELD))
+                return specific.join(all_args).join(receiver.taint_only())
+            if attr in ("read_string", "read_file", "read_dict"):
+                self._heap_write(receiver.objs, UNKNOWN_FIELD, all_args)
+                return BOTTOM
 
         ffi_return = BOTTOM
         if self.reporting and self.ffi_targets:
@@ -2716,9 +2890,18 @@ class CrossModuleTaintEngine:
                                          line=node.lineno,
                                          snippet=self._snippet(node)))
 
+        # random.seed propagation -----------------------------------------------
+        if "random.seed" in canon_names:
+            seed_val = positional[0] if positional else keywords.get("a")
+            if seed_val is not None:
+                live_seed = seed_val.live_facts("CWE-330")
+                if live_seed:
+                    self._tainted_rng_modules.setdefault(frame.module, []).extend(live_seed)
+
         # sinks ---------------------------------------------------------------
         if self.reporting:
             self._check_sinks(node, canon_names, positional, keywords, receiver, frame)
+            self._check_redos_and_rng_sinks(node, canon_names, positional, keywords, receiver, attr, frame)
 
         # predicate guards ----------------------------------------------------
         # A repository-defined function must never be mistaken for a library
@@ -2793,6 +2976,10 @@ class CrossModuleTaintEngine:
         out = all_args
         if receiver is not None:
             out = out.join(receiver.taint_only())
+        if "re.compile" in canon_names:
+            pat_arg = positional[0] if positional else keywords.get("pattern")
+            if pat_arg is not None and pat_arg.constants:
+                out = out.with_constants(pat_arg.constants)
         return out.with_types(result_types)
 
     def _record_ffi_call(self, node: ast.Call, written: str,
@@ -3309,7 +3496,10 @@ class CrossModuleTaintEngine:
                             if name in mod_info.classes:
                                 callables.add(mod_info.classes[name])
                         canon = self.index.canonicalize(f"{callable_fqn}.{name}", frame.module)
-                        if canon:
+                        if canon and (callable_fqn.count(".") < MAX_SYNTHETIC_ATTR_DEPTH
+                                      or canon in self.index.functions
+                                      or canon in self.index.classes
+                                      or canon in self.index.modules):
                             callables.add(canon)
                         method_cls = self.index.lookup_class(callable_fqn)
                         if method_cls is not None:
@@ -4195,13 +4385,31 @@ class CrossModuleTaintEngine:
                         live.extend(value.live_facts(spec.cwe))
                     else:
                         live.extend(value.live_facts(spec.cwe))
+                if spec.safe_keyword_values and spec.configuration_sink and self._safe_sink_configuration(
+                        node, spec.safe_keyword_values):
+                    continue
                 if spec.configuration_sink and getattr(spec, "requires_pinned_revision", False):
                     if self._is_unpinned_remote_weight_load(node, keywords, positional):
                         live.append(TaintFact(TaintMark(
                             kind="unpinned_model_weights", file=frame.file,
                             line=node.lineno, snippet=self._snippet(node))))
-                elif spec.configuration_sink and not self._safe_sink_configuration(
+                elif spec.configuration_sink and getattr(spec, "unsafe_keyword_values", None):
+                    if self._unsafe_sink_configuration(node, spec.unsafe_keyword_values):
+                        live.append(TaintFact(TaintMark(
+                            kind="unsafe_configuration", file=frame.file,
+                            line=node.lineno, snippet=self._snippet(node))))
+                    elif (name in ("jinja2.Environment", "jinja2.environment.Environment")
+                          and any(kw.arg == "loader" for kw in node.keywords)
+                          and not any(kw.arg == "autoescape" for kw in node.keywords)):
+                        live.append(TaintFact(TaintMark(
+                            kind="unsafe_configuration", file=frame.file,
+                            line=node.lineno, snippet=self._snippet(node))))
+                elif spec.configuration_sink and spec.safe_keyword_values and not self._safe_sink_configuration(
                         node, spec.safe_keyword_values):
+                    live.append(TaintFact(TaintMark(
+                        kind="unsafe_configuration", file=frame.file,
+                        line=node.lineno, snippet=self._snippet(node))))
+                elif spec.configuration_sink and not spec.safe_keyword_values and not getattr(spec, "unsafe_keyword_values", None):
                     live.append(TaintFact(TaintMark(
                         kind="unsafe_configuration", file=frame.file,
                         line=node.lineno, snippet=self._snippet(node))))
@@ -4385,6 +4593,36 @@ class CrossModuleTaintEngine:
                 continue
             return False
         return True
+
+    @staticmethod
+    def _unsafe_sink_configuration(node: ast.Call,
+                                   unsafe_values: Dict[str, Tuple[str, ...]]) -> bool:
+        """Return true when any modeled keyword, positional index, or dotted dict-literal matches an unsafe literal."""
+        for keyword, forbidden in unsafe_values.items():
+            if keyword.isdigit():
+                pos_idx = int(keyword)
+                actual = node.args[pos_idx] if pos_idx < len(node.args) else None
+            elif "." in keyword:
+                top_key, sub_key = keyword.split(".", 1)
+                top_expr = next((kw.value for kw in node.keywords if kw.arg == top_key), None)
+                actual = None
+                if isinstance(top_expr, ast.Dict):
+                    for k_node, v_node in zip(top_expr.keys, top_expr.values):
+                        if isinstance(k_node, ast.Constant) and str(k_node.value) == sub_key:
+                            actual = v_node
+                            break
+                elif isinstance(top_expr, ast.Call) and dotted_name(top_expr.func) == "dict":
+                    actual = next((kw.value for kw in top_expr.keywords if kw.arg == sub_key), None)
+            else:
+                actual = next((kw.value for kw in node.keywords if kw.arg == keyword), None)
+            if isinstance(actual, ast.Constant):
+                if repr(actual.value) in forbidden or str(actual.value) in forbidden:
+                    return True
+                if isinstance(actual.value, str):
+                    lowered_forbidden = {f.strip("'\"").lower() for f in forbidden}
+                    if actual.value.strip().lower() in lowered_forbidden:
+                        return True
+        return False
 
     @staticmethod
     def _dangerous_values(spec, positional: List[Value],
@@ -4739,6 +4977,142 @@ class CrossModuleTaintEngine:
             finding.finding_id = self._findings[position].finding_id
             self._findings[position] = finding
 
+    _REDOS_FUNCS = frozenset({
+        "re.match", "re.search", "re.fullmatch", "re.findall",
+        "re.finditer", "re.split", "re.sub", "re.subn",
+    })
+    _REDOS_METHODS = frozenset({
+        "match", "search", "fullmatch", "findall",
+        "finditer", "split", "sub", "subn",
+    })
+    _TAINTED_PRNG_SINKS = frozenset({
+        "random.random", "random.randint", "random.randrange", "random.uniform",
+        "random.choice", "random.choices", "random.sample", "random.getrandbits",
+    })
+
+    def _check_redos_and_rng_sinks(self, node: ast.Call, canon_names: Set[str],
+                                   positional: List[Value], keywords: Dict[str, Value],
+                                   receiver: Optional[Value], attr: Optional[str],
+                                   frame: Frame) -> None:
+        """Detect ReDoS evaluation on catastrophic literals and tainted-seed RNG use."""
+        matched_redos = next((n for n in canon_names if n in self._REDOS_FUNCS), None)
+        if matched_redos:
+            pat_val = positional[0] if positional else keywords.get("pattern")
+            if matched_redos in ("re.sub", "re.subn"):
+                target_val = positional[2] if len(positional) >= 3 else keywords.get("string")
+            else:
+                target_val = positional[1] if len(positional) >= 2 else keywords.get("string")
+            if pat_val and any(isinstance(c, str) and is_catastrophic_regex(c) for c in pat_val.constants):
+                if target_val is not None:
+                    live = target_val.live_facts("CWE-1333")
+                    if live:
+                        self._record_finding("CWE-1333", "HIGH", matched_redos, node, live, frame)
+        elif receiver is not None and "re.Pattern" in receiver.types and attr in self._REDOS_METHODS:
+            if attr in ("sub", "subn"):
+                target_val = positional[1] if len(positional) >= 2 else keywords.get("string")
+            else:
+                target_val = positional[0] if positional else keywords.get("string")
+            if any(isinstance(c, str) and is_catastrophic_regex(c) for c in receiver.constants):
+                if target_val is not None:
+                    live = target_val.live_facts("CWE-1333")
+                    if live:
+                        self._record_finding("CWE-1333", "HIGH", f"re.Pattern.{attr}", node, live, frame)
+
+        matched_rng = next((n for n in canon_names if n in self._TAINTED_PRNG_SINKS), None)
+        if matched_rng and frame.module in self._tainted_rng_modules:
+            facts = self._tainted_rng_modules[frame.module]
+            if facts:
+                self._record_finding("CWE-330", "MEDIUM", matched_rng, node, facts, frame)
+
+    def _record_module_ast_finding(self, file_path: str, cwe: str, severity: str,
+                                   symbol_name: str, source_kind: str, category: str,
+                                   tier: str, evidence_kind: str,
+                                   line: int, col: int, end_line: int, end_col: int,
+                                   snippet: str, dedup_id: str = "",
+                                   extra_evidence: Optional[Dict[str, Any]] = None) -> None:
+        key = (file_path, line, col, cwe, dedup_id) if dedup_id else (file_path, line, col, cwe)
+        if key in self._finding_positions:
+            return
+        source_node = TaintNode(
+            node_id=f"src_{file_path}_{line}",
+            node_type=TaintNodeType.TAINT_SOURCE,
+            symbol_name=symbol_name,
+            file_path=file_path,
+            line_no=line,
+            code_snippet=snippet,
+            col_no=col,
+            end_line_no=end_line,
+            end_col_no=end_col,
+        )
+        sink_node = TaintNode(
+            node_id=f"sink_{file_path}_{line}",
+            node_type=TaintNodeType.SINK,
+            symbol_name=symbol_name,
+            file_path=file_path,
+            line_no=line,
+            code_snippet=snippet,
+            col_no=col,
+            end_line_no=end_line,
+            end_col_no=end_col,
+        )
+        ev_item: Dict[str, Any] = {
+            "kind": evidence_kind,
+            "source_kind": source_kind,
+            "file": file_path,
+            "line": line,
+            "hops": [],
+        }
+        if extra_evidence:
+            ev_item.update(extra_evidence)
+        finding = TaintFinding(
+            finding_id=f"TAINT-PY-{len(self._findings) + 1:03d}",
+            cwe=cwe,
+            severity=severity,
+            source_node=source_node,
+            sink_node=sink_node,
+            taint_path=[{
+                "step": 1,
+                "location": f"{file_path}:{line}",
+                "node": symbol_name,
+                "kind": "SINK",
+            }],
+            category=category,
+            tier=tier,
+            evidence=[ev_item],
+        )
+        self._finding_positions[key] = len(self._findings)
+        self._findings.append(finding)
+
+    def _scan_module_secrets(self, info: FunctionInfo) -> None:
+        """Emit deduplicated strict CWE-798 findings for hardcoded AST secrets."""
+        if not isinstance(info.node, ast.Module):
+            return
+        mod = self.index.modules.get(info.module) if self.index else None
+        source = mod.source if mod and mod.source else None
+        for match in scan_module_secrets(info.node, source=source):
+            self._record_module_ast_finding(
+                info.file, "CWE-798", match.severity,
+                f"hardcoded_secret:{match.rule_id}", match.rule_id,
+                "hardcoded_secret", "strict", "hardcoded_secret",
+                match.line, match.col, match.end_line, match.end_col,
+                match.snippet,
+                dedup_id=f"{match.rule_id}:{match.offset}",
+                extra_evidence={"secret_digest": match.token_digest} if match.token_digest else None,
+            )
+
+    def _scan_module_framework_checks(self, info: FunctionInfo) -> None:
+        """Emit deduplicated audit findings for high-precision framework checks."""
+        if not isinstance(info.node, ast.Module):
+            return
+        for match in scan_module_framework_checks(info.node):
+            self._record_module_ast_finding(
+                info.file, match.cwe, match.severity,
+                match.rule_id, match.rule_id,
+                "unsafe_configuration", "audit", "unsafe_configuration",
+                match.line, match.col, match.end_line, match.end_col,
+                match.snippet,
+            )
+
     # ---------------------------------------------------------------- sources
     def _source_mark(self, written: str, canon: str, node: ast.AST,
                      frame: Frame) -> Optional[TaintMark]:
@@ -4764,6 +5138,7 @@ class CrossModuleTaintEngine:
             text = ast.unparse(node)
         except Exception:
             return ""
+        text = redact_secrets_in_text(text)
         return text if len(text) <= limit else text[: limit - 3] + "..."
 
     # ------------------------------------------------------------ diagnostics
@@ -4771,6 +5146,7 @@ class CrossModuleTaintEngine:
         return {
             **self.completeness(),
             "index": self.index.stats(),
+            "aiohttp_route_parameters": self.types.aiohttp_annotation_counts(),
             "parse_errors": dict(self.index.parse_errors),
             "parse_error_count": len(self.index.parse_errors),
             "rounds_used": self.rounds_used,

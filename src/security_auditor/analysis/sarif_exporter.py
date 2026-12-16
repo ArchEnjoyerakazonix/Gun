@@ -11,6 +11,7 @@ from dataclasses import asdict
 from typing import Any, Dict, List, Optional, Mapping, Sequence
 
 from security_auditor.analysis.llm_triager import TriageDecision, TriageStatus
+from security_auditor.analysis.secrets import redact_secrets_in_text
 
 
 CWE_TAXONOMY: Dict[str, Dict[str, str]] = {
@@ -61,6 +62,72 @@ CWE_TAXONOMY: Dict[str, Dict[str, str]] = {
         "name": "Process Control",
         "desc": "Executing code by loading a dynamic library whose path is controlled by untrusted users.",
         "level": "warning",
+    },
+    "CWE-798": {
+        "id": "798",
+        "name": "Use of Hard-coded Credentials",
+        "desc": "The software contains hard-coded credentials, such as passwords or cryptographic keys, in literal values.",
+        "level": "error",
+    },
+    "CWE-295": {
+        "id": "295",
+        "name": "Improper Certificate Validation",
+        "desc": "The software does not validate, or incorrectly validates, an SSL/TLS certificate.",
+        "level": "error",
+    },
+    "CWE-347": {
+        "id": "347",
+        "name": "Improper Verification of Cryptographic Signature",
+        "desc": "The software does not verify, or improperly verifies, the cryptographic signature for data.",
+        "level": "error",
+    },
+    "CWE-377": {
+        "id": "377",
+        "name": "Insecure Temporary File",
+        "desc": "Creating and using insecure temporary files can leave application and system data vulnerable to attacks.",
+        "level": "warning",
+    },
+    "CWE-489": {
+        "id": "489",
+        "name": "Active Debug Code",
+        "desc": "The application is deployed with active debugging code or options enabled.",
+        "level": "warning",
+    },
+    "CWE-90": {
+        "id": "90",
+        "name": "Improper Neutralization of Special Elements used in an LDAP Query ('LDAP Injection')",
+        "desc": "The application constructs all or part of an LDAP query using externally-influenced input.",
+        "level": "error",
+    },
+    "CWE-643": {
+        "id": "643",
+        "name": "Improper Neutralization of Data within XPath Expressions ('XPath Injection')",
+        "desc": "The application constructs XPath queries using externally-influenced input.",
+        "level": "error",
+    },
+    "CWE-328": {
+        "id": "328",
+        "name": "Use of Weak Hash",
+        "desc": "The product uses an algorithm that produces a digest with insufficient cryptographic strength.",
+        "level": "warning",
+    },
+    "CWE-330": {
+        "id": "330",
+        "name": "Use of Insufficiently Random Values",
+        "desc": "The product uses insufficiently random numbers or values in a security context that depends on unpredictable numbers.",
+        "level": "warning",
+    },
+    "CWE-352": {
+        "id": "352",
+        "name": "Cross-Site Request Forgery (CSRF)",
+        "desc": "The web application does not sufficiently verify that a request was intentionally provided by the user.",
+        "level": "warning",
+    },
+    "CWE-1333": {
+        "id": "1333",
+        "name": "Inefficient Regular Expression Complexity",
+        "desc": "The product uses a regular expression with an inefficient, worst-case computational complexity.",
+        "level": "error",
     },
 }
 
@@ -157,6 +224,7 @@ class SARIFExporter:
 
                 if repo_root and step_file.startswith(repo_root):
                     step_file = os.path.relpath(step_file, repo_root)
+                step_code = redact_secrets_in_text(str(step_code)) if step_code else ""
 
                 thread_flow_locs.append({
                     "location": {
@@ -189,7 +257,7 @@ class SARIFExporter:
                         "artifactLocation": {"uri": sink_file, "uriBaseId": "%SRCROOT%"},
                         "region": {
                             "startLine": max(1, sink_line),
-                            "snippet": {"text": sink_code} if sink_code else None,
+                            "snippet": {"text": redact_secrets_in_text(str(sink_code))} if sink_code else None,
                         },
                     }
                 }],

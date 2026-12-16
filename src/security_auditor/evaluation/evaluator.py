@@ -61,7 +61,7 @@ class BenchmarkEvaluator:
         self.runner = runner or CrossModuleEngineRunner()
 
     def evaluate_corpus(self, corpus_key: str = "v2") -> EvaluationMetrics:
-        corpus_dir = CORPUS_MAP.get(corpus_key, CORPUS_V2_DIR)
+        corpus_dir = CORPUS_MAP[corpus_key]
         
         # CVE fixtures model API entrypoints where function parameters receive user data
         runner = self.runner
@@ -87,14 +87,13 @@ class BenchmarkEvaluator:
 
         for fname in case_files:
             fpath = os.path.join(corpus_dir, fname)
-            try:
-                with open(fpath, "r", encoding="utf-8") as f:
-                    case_data = json.load(f)
-            except Exception:
-                continue
+            with open(fpath, encoding="utf-8") as f:
+                case_data = json.load(f)
+            code = case_data.get("code")
+            expected_vuln = case_data.get("is_vulnerable")
+            if not isinstance(code, str) or not isinstance(expected_vuln, bool):
+                raise ValueError(f"Invalid benchmark case: {fpath}")
 
-            code = case_data.get("code", "")
-            expected_vuln = case_data.get("is_vulnerable", False)
             expected_cwe = case_data.get("cwe", "")
             expected_line = case_data.get("vulnerable_line", None)
 
@@ -110,7 +109,8 @@ class BenchmarkEvaluator:
 
                 # Per-case truth evaluation
                 is_tp = expected_vuln and has_matching_cwe
-                is_fp = (not expected_vuln and has_any_finding) or (expected_vuln and has_any_finding and not has_matching_cwe)
+                # An unrelated warning cannot satisfy a positive label.
+                is_fp = not expected_vuln and has_any_finding
                 is_tn = not expected_vuln and not has_any_finding
                 is_fn = expected_vuln and not has_matching_cwe
 

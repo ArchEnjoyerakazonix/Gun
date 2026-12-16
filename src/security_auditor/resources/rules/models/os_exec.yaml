@@ -1,7 +1,29 @@
 name: os_exec
-version: "1.1.0"
+version: "1.2.0"
 framework: python_process
-description: "Command execution APIs, including async subprocess variants."
+description: "Command execution APIs, including async subprocess and SSH variants."
+
+types:
+  paramiko.SSHClient:
+    doc: "Paramiko SSHClient."
+    methods:
+      exec_command:
+        is_sink: true
+        cwe: CWE-78
+        category: ssh_command_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [command]
+  paramiko.client.SSHClient:
+    doc: "Paramiko SSHClient alias."
+    methods:
+      exec_command:
+        is_sink: true
+        cwe: CWE-78
+        category: ssh_command_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [command]
 
 sinks:
   - cwe: CWE-78
@@ -34,3 +56,22 @@ sinks:
       - asyncio.subprocess.create_subprocess_exec
     dangerous_args: [0]
     dangerous_keywords: [program]
+
+  - cwe: CWE-78
+    category: ssh_command_injection
+    severity: HIGH
+    fqns:
+      - paramiko.SSHClient.exec_command
+      - paramiko.client.SSHClient.exec_command
+      - paramiko.Channel.exec_command
+      - paramiko.channel.Channel.exec_command
+    dangerous_args: [0]
+    dangerous_keywords: [command]
+
+  - cwe: CWE-94
+    category: dynamic_import_code_execution
+    severity: HIGH
+    fqns:
+      - importlib.import_module
+    dangerous_args: [0]
+    dangerous_keywords: [name]

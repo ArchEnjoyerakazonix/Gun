@@ -282,10 +282,7 @@ def _widen(facts: FrozenSet[TaintFact]) -> FrozenSet[TaintFact]:
     return frozenset(ordered[:MAX_FACTS_PER_VALUE])
 
 MAX_CONSTANTS_PER_VALUE = 5
-def _widen_constants(constants: FrozenSet[str]) -> FrozenSet[str]:
-    if len(constants) <= MAX_CONSTANTS_PER_VALUE:
-        return constants
-    return frozenset()
+MAX_CONSTANT_LENGTH = 8192
 
 
 # Constraint tokens remain strings for cache/model compatibility while carrying
@@ -338,6 +335,17 @@ class Value:
     constraints: FrozenSet[str] = frozenset()
     constants: FrozenSet[str] = frozenset()
 
+    # No literals observed is bottom. Overflow is absorbing under joins,
+    # otherwise recursive concatenation cycles between zero and five literals.
+    constants_widened: bool = False
+
+    def __post_init__(self):
+        if self.constants and (self.constants_widened
+                               or len(self.constants) > MAX_CONSTANTS_PER_VALUE
+                               or any(len(c) > MAX_CONSTANT_LENGTH for c in self.constants)):
+            object.__setattr__(self, "constants", frozenset())
+            object.__setattr__(self, "constants_widened", True)
+
     # ------------------------------------------------------------ predicates
     @property
     def is_tainted(self) -> bool:
@@ -366,11 +374,11 @@ class Value:
             return self          # join is idempotent; most merged cells are untouched
         if not other.facts and not other.objs and not other.callables \
                 and not other.types and not other.urls and not other.constraints \
-                and not other.constants:
+                and not other.constants and not other.constants_widened:
             return self
         if not self.facts and not self.objs and not self.callables \
                 and not self.types and not self.urls and not self.constraints \
-                and not self.constants:
+                and not self.constants and not self.constants_widened:
             return other
 
         if self.facts and other.facts:
@@ -389,7 +397,8 @@ class Value:
             types=self.types | other.types,
             urls=self.urls | other.urls,
             constraints=merged_constraints,
-            constants=_widen_constants(self.constants | other.constants),
+            constants=self.constants | other.constants,
+            constants_widened=self.constants_widened or other.constants_widened,
         )
 
     def sanitize(self, cwes: Iterable[str]) -> "Value":
@@ -410,7 +419,8 @@ class Value:
 
     def taint_only(self) -> "Value":
         """Strip points-to/callable components (used when data is derived)."""
-        return Value(facts=self.facts, urls=self.urls, constraints=self.constraints, constants=self.constants)
+        return Value(facts=self.facts, urls=self.urls, constraints=self.constraints,
+                     constants=self.constants, constants_widened=self.constants_widened)
 
     def with_objs(self, objs: Iterable[str]) -> "Value":
         return replace(self, objs=self.objs | frozenset(objs))
@@ -435,10 +445,25 @@ class Value:
         return self.with_constraint(constraint_token(kind, values))
 
     def with_constants(self, constants: Iterable[str]) -> "Value":
-        return replace(self, constants=_widen_constants(self.constants | frozenset(constants)))
+        return replace(self, constants=self.constants | frozenset(constants))
 
     def set_constants(self, constants: Iterable[str]) -> "Value":
-        return replace(self, constants=_widen_constants(frozenset(constants)))
+        return replace(self, constants=frozenset(constants), constants_widened=False)
+
+    def concatenate(self, parts: Iterable["Value"]) -> "Value":
+        """Bound work before materializing the Cartesian product of literals."""
+        import itertools
+        pools = []
+        count, length = 1, 0
+        for part in parts:
+            if not part.constants:
+                return self
+            count *= len(part.constants)
+            length += max(map(len, part.constants))
+            if count > MAX_CONSTANTS_PER_VALUE or length > MAX_CONSTANT_LENGTH:
+                return replace(self, constants=frozenset(), constants_widened=True)
+            pools.append(part.constants)
+        return self.set_constants("".join(row) for row in itertools.product(*pools))
 
     def is_proven_file_like(self) -> bool:
         """Returns True if value has proven file-like/stream types and no path-like types."""

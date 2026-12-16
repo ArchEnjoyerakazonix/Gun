@@ -53,6 +53,39 @@ class LightweightTypeInferencer:
             out.add(self.frameworks.normalize_type(canonical))
         return frozenset(out)
 
+    def aiohttp_annotation_counts(self) -> Dict[str, int]:
+        """Measure request annotation coverage for module-level route tables."""
+        counts = {"annotated": 0, "unannotated": 0}
+        for module in self.index.modules.values():
+            if not any(value.split(".")[0] == "aiohttp" for value in module.imports.values()):
+                continue
+            tables = set()
+            for node in module.tree.body:
+                if isinstance(node, (ast.Assign, ast.AnnAssign)):
+                    targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                    names = {target.id for target in targets if isinstance(target, ast.Name)}
+                    tables.difference_update(names)
+                    if isinstance(node.value, ast.Call):
+                        constructor = dotted_name(node.value.func)
+                        if self.index.canonicalize(constructor, module.name) == "aiohttp.web.RouteTableDef":
+                            tables.update(names)
+                if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    continue
+                args = node.args.posonlyargs + node.args.args
+                if not args:
+                    continue
+                for decorator in node.decorator_list:
+                    if not isinstance(decorator, ast.Call):
+                        continue
+                    method = decorator.func
+                    if (isinstance(method, ast.Attribute) and isinstance(method.value, ast.Name)
+                            and method.value.id in tables and method.attr in {
+                                "get", "post", "put", "patch", "delete", "head", "options", "route"}):
+                        key = "annotated" if args[0].annotation is not None else "unannotated"
+                        counts[key] += 1
+                        break
+        return counts
+
     def parameter_types(self, info: FunctionInfo, name: str) -> FrozenSet[str]:
         annotated = self.annotation_types(info.param_annotations.get(name, ""), info.module)
         if annotated:

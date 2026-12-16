@@ -44,6 +44,7 @@ sinks:
       - tarfile.extract
     dangerous_args: [0]
     dangerous_keywords: [path, member, members]
+    receiver_dangerous: true
     safe_keyword_values:
       filter: ["data", "'data'"]
 
@@ -57,6 +58,15 @@ sinks:
       - zipfile.extract
     dangerous_args: [0]
     dangerous_keywords: [path, member, members]
+    receiver_dangerous: true
+
+  - cwe: CWE-22
+    category: archive_path_traversal
+    severity: HIGH
+    fqns:
+      - shutil.unpack_archive
+    dangerous_args: [0, 1]
+    dangerous_keywords: [filename, extract_dir]
 
   - cwe: CWE-23
     category: arbitrary_file_overwrite
@@ -70,3 +80,14 @@ sinks:
       - os.replace
     dangerous_args: [0]
     dangerous_keywords: [dst, destination, path]
+
+propagators:
+  - fqn: tarfile.open
+    to_result: true
+    wrapper_type: tarfile.TarFile
+  - fqn: tarfile.TarFile.open
+    to_result: true
+    wrapper_type: tarfile.TarFile
+  - fqn: zipfile.ZipFile
+    to_result: true
+    wrapper_type: zipfile.ZipFile

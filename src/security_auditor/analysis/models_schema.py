@@ -40,6 +40,7 @@ class MethodSpec:
     suppress_if_capabilities: Tuple[str, ...] = ()
     requires_capabilities: Tuple[str, ...] = ()
     safe_keyword_values: Dict[str, Tuple[str, ...]] = field(default_factory=dict)
+    unsafe_keyword_values: Dict[str, Tuple[str, ...]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -64,6 +65,7 @@ class SinkModel:
     suppress_if_capabilities: Tuple[str, ...] = ()
     requires_capabilities: Tuple[str, ...] = ()
     safe_keyword_values: Dict[str, Tuple[str, ...]] = field(default_factory=dict)
+    unsafe_keyword_values: Dict[str, Tuple[str, ...]] = field(default_factory=dict)
     configuration_sink: bool = False
     requires_pinned_revision: bool = False
     doc: str = ""

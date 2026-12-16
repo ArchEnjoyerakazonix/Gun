@@ -199,6 +199,7 @@ class ModuleInfo:
     name: str
     file: str
     tree: ast.Module
+    source: str = ""
     imports: Dict[str, str] = field(default_factory=dict)
     star_imports: Tuple[str, ...] = ()
     functions: Dict[str, str] = field(default_factory=dict)
@@ -242,7 +243,7 @@ class RepositoryIndex:
             self.parse_errors[path] = f"{type(exc).__name__}: {exc}"
             return None
         mod_name = module_name or self.module_name_for(path, root)
-        info = ModuleInfo(name=mod_name, file=path, tree=tree)
+        info = ModuleInfo(name=mod_name, file=path, tree=tree, source=code)
         self.modules[mod_name] = info
         self.file_to_module[os.path.normpath(path)] = mod_name
         self._collect_imports(info)

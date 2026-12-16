@@ -43,5 +43,8 @@ sinks:
       - jinja2.environment.Environment.compile_expression
       - mako.template.Template
       - tornado.template.Template
+      - django.template.Template
+      - django.template.base.Template
+      - chameleon.PageTemplate
     dangerous_args: [0]
-    dangerous_keywords: [source, expr, text, template_string]
+    dangerous_keywords: [source, expr, text, template_string, body]

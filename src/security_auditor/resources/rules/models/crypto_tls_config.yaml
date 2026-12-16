@@ -1,0 +1,141 @@
+name: crypto_tls_config
+version: "1.0.0"
+framework: standard
+description: "High-precision unsafe configuration sinks inspired by Bandit/Gosec (TLS verification disabled, insecure temp files, unauthenticated config listeners, JWT signature bypass, Jinja2 autoescape disabled, Flask debug mode)."
+
+sinks:
+  - cwe: CWE-295
+    category: improper_cert_validation
+    severity: HIGH
+    fqns:
+      - requests.get
+      - requests.post
+      - requests.put
+      - requests.patch
+      - requests.delete
+      - requests.head
+      - requests.options
+      - requests.request
+      - requests.Session.request
+      - requests.Session.get
+      - requests.Session.post
+      - requests.Session.put
+      - requests.Session.patch
+      - requests.Session.delete
+      - requests.Session.head
+      - requests.Session.options
+      - requests.sessions.Session.request
+      - requests.sessions.Session.get
+      - requests.sessions.Session.post
+      - requests.sessions.Session.put
+      - requests.sessions.Session.patch
+      - requests.sessions.Session.delete
+      - requests.sessions.Session.head
+      - requests.sessions.Session.options
+      - httpx.get
+      - httpx.post
+      - httpx.put
+      - httpx.patch
+      - httpx.delete
+      - httpx.head
+      - httpx.options
+      - httpx.request
+      - httpx.Client
+      - httpx.AsyncClient
+      - httpx.Client.request
+      - httpx.Client.get
+      - httpx.Client.post
+      - httpx.Client.put
+      - httpx.Client.patch
+      - httpx.Client.delete
+      - httpx.AsyncClient.request
+      - httpx.AsyncClient.get
+      - httpx.AsyncClient.post
+      - httpx.AsyncClient.put
+      - httpx.AsyncClient.patch
+      - httpx.AsyncClient.delete
+    dangerous_args: []
+    configuration_sink: true
+    unsafe_keyword_values:
+      verify: [false]
+
+  - cwe: CWE-295
+    category: improper_cert_validation
+    severity: HIGH
+    fqns:
+      - ssl._create_unverified_context
+      - paramiko.AutoAddPolicy
+      - paramiko.client.AutoAddPolicy
+    dangerous_args: []
+    configuration_sink: true
+
+  - cwe: CWE-94
+    category: code_execution
+    severity: HIGH
+    fqns:
+      - logging.config.listen
+    dangerous_args: []
+    configuration_sink: true
+
+  - cwe: CWE-377
+    category: insecure_temporary_file
+    severity: MEDIUM
+    fqns:
+      - tempfile.mktemp
+    dangerous_args: []
+    configuration_sink: true
+
+  - cwe: CWE-79
+    category: cross_site_scripting
+    severity: HIGH
+    fqns:
+      - jinja2.Environment
+      - jinja2.environment.Environment
+    dangerous_args: []
+    configuration_sink: true
+    unsafe_keyword_values:
+      autoescape: [false]
+
+  - cwe: CWE-347
+    category: improper_signature_verification
+    severity: HIGH
+    fqns:
+      - jwt.decode
+    dangerous_args: []
+    configuration_sink: true
+    unsafe_keyword_values:
+      options.verify_signature: [false]
+
+  - cwe: CWE-489
+    category: debug_mode_enabled
+    severity: HIGH
+    fqns:
+      - flask.Flask.run
+    dangerous_args: []
+    configuration_sink: true
+    unsafe_keyword_values:
+      debug: [true]
+
+  - cwe: CWE-328
+    category: weak_hash
+    severity: MEDIUM
+    fqns:
+      - hashlib.md5
+      - hashlib.sha1
+    dangerous_args: []
+    configuration_sink: true
+    safe_keyword_values:
+      usedforsecurity: [false]
+
+  - cwe: CWE-328
+    category: weak_hash
+    severity: MEDIUM
+    fqns:
+      - hashlib.new
+    dangerous_args: []
+    configuration_sink: true
+    safe_keyword_values:
+      usedforsecurity: [false]
+    unsafe_keyword_values:
+      "0": ["md5", "sha1", "md4"]
+      name: ["md5", "sha1", "md4"]
