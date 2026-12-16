@@ -1,0 +1,30 @@
+{
+  "GUN": {
+    "tp": 65,
+    "fp": 7,
+    "tn": 138,
+    "fn": 0,
+    "precision": 90.28,
+    "recall": 100.0
+  },
+  "Bandit": {
+    "tp": 43,
+    "fp": 50,
+    "tn": 95,
+    "fn": 22,
+    "precision": 46.24,
+    "recall": 66.15,
+    "version": "bandit 1.9.4",
+    "findings_without_cwe": 0
+  },
+  "Semgrep": {
+    "tp": 43,
+    "fp": 34,
+    "tn": 111,
+    "fn": 22,
+    "precision": 55.84,
+    "recall": 66.15,
+    "version": "1.174.0",
+    "findings_without_cwe": 65
+  }
+}

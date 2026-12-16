@@ -10,16 +10,21 @@ sinks:
     fqns:
       - pickle.loads
       - pickle.load
+      - pickle.Unpickler
       - _pickle.loads
       - _pickle.load
+      - _pickle.Unpickler
       - cPickle.loads
       - cPickle.load
+      - cloudpickle.loads
+      - cloudpickle.load
       - yaml.unsafe_load
       - yaml.unsafe_load_all
       - yaml.load
       - yaml.load_all
       - dill.loads
       - dill.load
+      - dill.Unpickler
       - _dill.loads
       - _dill.load
       - marshal.loads
@@ -28,7 +33,9 @@ sinks:
       - jsonpickle.decode
       - jsonpickle.loads
       - jsonpickle.unpickler.decode
+      - jsonpickle.unpickler.Unpickler
       - pandas.read_pickle
       - shelve.open
+      - shelve.DbfilenameShelf
     dangerous_args: [0]
     dangerous_keywords: [file, f, stream, stream_or_string, data, filename, filepath_or_buffer, path]

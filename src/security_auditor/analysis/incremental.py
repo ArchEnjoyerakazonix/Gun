@@ -35,7 +35,7 @@ except Exception:
     except Exception:  # pragma: no cover - relative fallback
         from ..taint.ir import TaintFinding, TaintNode, TaintNodeType
 
-CACHE_SCHEMA = 5
+CACHE_SCHEMA = 8
 CACHE_DIRNAME = ".sec-audit"
 CACHE_FILENAME = "analysis-cache.sqlite3"
 SKIP_DIRS = frozenset({".git", "__pycache__", ".venv", "venv", "node_modules", ".tox", CACHE_DIRNAME})
@@ -69,6 +69,7 @@ def value_to_data(value: Value) -> Dict[str, Any]:
         "types": sorted(value.types),
         "constraints": sorted(value.constraints),
         "constants": sorted(value.constants),
+        "constants_widened": value.constants_widened,
         "urls": [{"scheme": u.scheme, "host": u.host,
                   "path_tainted": u.path_tainted, "raw_host": u.raw_host} for u in sorted(value.urls)],
     }
@@ -94,6 +95,7 @@ def value_from_data(data: Mapping[str, Any]) -> Value:
                  types=frozenset(map(str, data.get("types", ()))),
                  constraints=frozenset(map(str, data.get("constraints", ()))),
                  constants=frozenset(map(str, data.get("constants", ()))),
+                 constants_widened=bool(data.get("constants_widened", False)),
                  urls=frozenset(urls))
 
 
@@ -523,7 +525,7 @@ class IncrementalAnalyzer:
         if not root.is_dir():
             raise ValueError(f"repository path is not a directory: {root}")
         cache_file = Path(self.cache_path).resolve() if self.cache_path else root / CACHE_DIRNAME / CACHE_FILENAME
-        cache = _Cache(cache_file)
+        cache = _Cache(cache_file) if use_cache else None
         try:
             cached_modules = cache.modules() if use_cache else {}
             manifest = self._discover(root, cached_modules)
@@ -653,7 +655,7 @@ class IncrementalAnalyzer:
                           "max_file_bytes": self.max_file_bytes,
                           "discovery_skips": list(getattr(self, "_discovery_skips", ()))[:1000],
                           "elapsed_seconds": time.perf_counter() - started})
-            if cache.degraded:
+            if cache is not None and cache.degraded:
                 stats["cache_degraded"] = cache.degraded
             if use_cache:
                 cache.replace({
@@ -672,7 +674,8 @@ class IncrementalAnalyzer:
                     stats["cache_degraded"] = cache.degraded
             return IncrementalResult(findings, stats)
         finally:
-            cache.close()
+            if cache is not None:
+                cache.close()
 
     def clear_cache(self, repo_path: str) -> None:
         root = Path(repo_path).resolve()

@@ -13,11 +13,84 @@ exports findings for local review or CI.
 
 ## Benchmarks and comparison
 
-GUN is developed against labeled vulnerable **and safe** examples. We measure
-both missed vulnerabilities and false alarms: a useful security tool needs to
-find dangerous paths without treating every use of a sensitive API as a proven
-exploit. Results below describe specific test sets and configurations, not a
-promise of coverage on a new repository.
+On OWASP BenchmarkPython, GUN found **189 of 452** labeled vulnerabilities.
+Bandit found 108 and Semgrep CE found 71. The trade-off was review volume.
+GUN flagged 102 safe examples, compared with 25 for Bandit and 73 for Semgrep.
+
+### F1 by benchmark
+
+F1 is the harmonic mean of precision and recall. Each row uses the pooled
+counts for that benchmark. Compare tools within a row because the datasets
+use different matching rules.
+
+| Benchmark and GUN configuration | GUN | Bandit | Semgrep CE |
+| --- | ---: | ---: | ---: |
+| [OWASP BenchmarkPython](#owasp-benchmarkpython), all tiers | 50.87% | 36.92% | 23.83% |
+| [RealVuln](#realvuln), default inputs, all tiers | 39.65% | 20.48% | 30.63% |
+| [RealVuln](#realvuln), assumed inputs, all tiers | 64.21% | 20.48% | 30.63% |
+| [Compact](#reproducible-compact-corpus), cross-module | 94.89% | 54.43% | 60.56% |
+
+All comparisons use Bandit 1.9.4. Semgrep CE ran with the Python community
+rules on 1.189.0 for OWASP and RealVuln and 1.174.0 for Compact. We used
+examples from all three sets during development. These results measure
+progress on known cases. They cannot establish performance on unseen
+repositories or AI libraries.
+
+### OWASP BenchmarkPython
+
+On **2026-12-16**, all three tools scanned all 1,230 generated Flask cases
+in [OWASP BenchmarkPython](https://github.com/OWASP-Benchmark/BenchmarkPython).
+GUN completed the full-directory analysis with caching and SCA disabled.
+The scorer excluded no cases.
+
+| Tool and configuration | TP | FP | TN | FN | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| GUN, all tiers | 189 | 102 | 676 | 263 | 64.95% | 41.81% | 50.87% |
+| GUN, strict | 116 | 102 | 676 | 336 | 53.21% | 25.66% | 34.63% |
+| Bandit | 108 | 25 | 753 | 344 | 81.20% | 23.89% | 36.92% |
+| Semgrep CE | 71 | 73 | 705 | 381 | 49.31% | 15.71% | 23.83% |
+
+We counted a file once if a warning matched its exact CWE label. Warnings
+with missing or different CWE metadata did not count. This project-specific
+method differs from the official OWASP scorecard.
+
+Compared with the [December 14 run](benchmarks/results/owasp-python-configparser-2026-12-14.json),
+GUN's all-tier F1 rose from **29.09% to 50.87%**. Weak hashing accounted for
+71 of the 101 additional true positives. XPath accounted for 27 of the 37
+additional false positives. Bandit retained the highest precision.
+
+[Full results, tool versions and source hashes](benchmarks/results/owasp-python-2026-12-16.json)
+· [Scoring and reproduction instructions](docs/owasp-python-comparison.md)
+
+### RealVuln
+
+[RealVuln](https://github.com/kolega-ai/Real-Vuln-Benchmark) covers 173 labeled
+vulnerabilities and 30 labeled safe cases across vulnpy, VAmPI and PyGoat.
+The two GUN input modes use the same labels. The optional
+`--assume-params-tainted` flag treats function parameters as potentially
+untrusted. It raised recall from **26.01% to 50.29%** across all tiers.
+
+| Tool and configuration | TP | FP | TN | FN | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| GUN, default inputs, all tiers | 45 | 9 | 30 | 128 | 83.33% | 26.01% | 39.65% |
+| GUN, assumed inputs, all tiers | 87 | 11 | 29 | 86 | 88.78% | 50.29% | 64.21% |
+| GUN, strict, either input mode | 16 | 1 | 30 | 157 | 94.12% | 9.25% | 16.84% |
+| Bandit | 34 | 125 | 30 | 139 | 21.38% | 19.65% | 20.48% |
+| Semgrep CE | 49 | 98 | 29 | 124 | 33.33% | 28.32% | 30.63% |
+
+The matcher accepts specified CWE and file combinations within ±10 lines.
+It counts both warnings on labeled safe cases and unmatched findings as FP.
+Of GUN's 11 FP with assumed inputs, one matched a safe case and ten were
+unmatched. Incomplete labels can therefore affect measured precision.
+
+GUN counts come from the Stage B run summary. The raw Stage B reports are
+unavailable. Bandit and Semgrep counts come from the archived December 14
+comparison. The linked reports document earlier GUN revisions.
+
+[Matching method and historical results](docs/realvuln-comparison.md)
+· [Earlier paired run](benchmarks/results/realvuln-parameter-assumption-2026-12-14.json)
+· [Convergence fix](benchmarks/results/realvuln-python-after-convergence-2026-12-14.json)
+· [Original run](benchmarks/results/realvuln-python-2026-12-14.json)
 
 ### Reproducible compact corpus
 
@@ -52,6 +125,34 @@ and per-corpus metrics. Without `--engine cross-module`, the evaluator uses the
 legacy reference engine. See [benchmark methodology](docs/benchmarks.md) and
 [data provenance](docs/data-provenance.md).
 
+#### Exact CWE comparison on the compact fixtures
+
+On 2026-12-14 we reran all three tools on the same 210 snippets. A file counts
+as flagged only when at least one finding reports its labeled CWE. Multiple
+matches count once. This differs from the evaluator above, which counts any
+warning on a negative fixture. The GUN totals happen to agree under both rules.
+
+| Tool and configuration | TP | FP | TN | FN | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| GUN cross-module | 65 | 7 | 138 | 0 | 90.28% | 100.00% | 94.89% |
+| Bandit 1.9.4 | 43 | 50 | 95 | 22 | 46.24% | 66.15% | 54.43% |
+| Semgrep CE 1.174.0 | 43 | 34 | 111 | 22 | 55.84% | 66.15% | 60.56% |
+
+These are development fixtures. GUN treats parameters as inputs for the ten
+CVE-inspired snippets. All seven GUN false positives involve undefined custom
+helpers. Semgrep reported 65 of 174 findings without CWE metadata, so those
+could not match. See the [raw counts](benchmarks/results/compact-comparison.json).
+The conditional assignment fix changed none of these totals. Its six separate
+[regression cases](tests/regression/test_conditional_binding.py) covered three
+misses and three false alarms before the fix.
+
+With Bandit and Semgrep on PATH, point the runner at the Python directory of
+[the pinned rules checkout](https://github.com/semgrep/semgrep-rules/tree/42b26ef1bb1f6335270e25cc27133deb16edd416/python).
+
+```bash
+python -m benchmarks.runners.compact_compare /path/to/semgrep-rules/python
+```
+
 ### Historical comparison with other scanners
 
 A project-run comparison dated **2026-09-05** evaluated GUN v2 at development
@@ -79,8 +180,9 @@ in this public repository, and the experiment has not been reproduced from this
 checkout. It cannot establish that GUN is generally better than these tools or
 represent every configuration of them. The repository includes runners for
 new comparisons; see [how to configure external baselines](docs/benchmarks.md).
-A fresh, held-out corpus and archived inputs, tool versions, settings, and raw
-outputs are needed for a current, independently reproducible comparison.
+The original raw outputs are needed to independently reproduce that historical
+experiment. The newer external comparison above uses a separate public corpus;
+it is not established to be held out from earlier development.
 
 ### Why consider GUN?
 

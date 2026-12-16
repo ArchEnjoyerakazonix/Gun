@@ -32,6 +32,24 @@ types:
       json:
         type: dict
         source: flask.request.json
+      query_string:
+        type: bytes
+        source: flask.request.query_string
+      full_path:
+        type: str
+        source: flask.request.full_path
+      stream:
+        type: io.BytesIO
+        source: flask.request.stream
+    methods:
+      get_data:
+        is_source: true
+        source_kind: flask.request.get_data
+        result_type: bytes
+      get_json:
+        is_source: true
+        source_kind: flask.request.get_json
+        result_type: dict
 
   werkzeug.datastructures.FileStorage:
     doc: "Flask/Werkzeug uploaded file stream."
@@ -55,6 +73,15 @@ sinks:
       - flask.render_template_string
     dangerous_args: [0]
     dangerous_keywords: [source]
+
+  - cwe: CWE-79
+    category: cross_site_scripting
+    severity: HIGH
+    fqns:
+      - markupsafe.Markup
+      - flask.Markup
+    dangerous_args: [0]
+    dangerous_keywords: [base, object]
 
 sources:
   - entrypoint_annotations:

@@ -1,0 +1,232 @@
+name: ldap_xpath
+version: "1.0.0"
+framework: ldap_and_xpath
+description: "Model pack for LDAP Injection (CWE-90) and XPath Injection (CWE-643)."
+
+types:
+  ldap.ldapobject.LDAPObject:
+    doc: "python-ldap client connection object."
+    methods:
+      search:
+        is_sink: true
+        cwe: CWE-90
+        category: ldap_injection
+        severity: HIGH
+        dangerous_args: [0, 2]
+        dangerous_keywords: [base, filterstr]
+      search_s:
+        is_sink: true
+        cwe: CWE-90
+        category: ldap_injection
+        severity: HIGH
+        dangerous_args: [0, 2]
+        dangerous_keywords: [base, filterstr]
+      search_ext_s:
+        is_sink: true
+        cwe: CWE-90
+        category: ldap_injection
+        severity: HIGH
+        dangerous_args: [0, 2]
+        dangerous_keywords: [base, filterstr]
+
+  ldap3.Connection:
+    doc: "ldap3 Connection object."
+    methods:
+      search:
+        is_sink: true
+        cwe: CWE-90
+        category: ldap_injection
+        severity: HIGH
+        dangerous_args: [0, 1]
+        dangerous_keywords: [search_base, search_filter]
+
+  lxml.etree._Element:
+    doc: "lxml XML Element."
+    methods:
+      xpath:
+        is_sink: true
+        cwe: CWE-643
+        category: xpath_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [_path]
+      find:
+        is_sink: true
+        cwe: CWE-643
+        category: xpath_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [path, match]
+      findall:
+        is_sink: true
+        cwe: CWE-643
+        category: xpath_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [path, match]
+      findtext:
+        is_sink: true
+        cwe: CWE-643
+        category: xpath_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [path, match]
+      iterfind:
+        is_sink: true
+        cwe: CWE-643
+        category: xpath_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [path, match]
+
+  lxml.etree._ElementTree:
+    doc: "lxml XML ElementTree."
+    methods:
+      xpath:
+        is_sink: true
+        cwe: CWE-643
+        category: xpath_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [_path]
+      find:
+        is_sink: true
+        cwe: CWE-643
+        category: xpath_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [path, match]
+      findall:
+        is_sink: true
+        cwe: CWE-643
+        category: xpath_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [path, match]
+      findtext:
+        is_sink: true
+        cwe: CWE-643
+        category: xpath_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [path, match]
+      iterfind:
+        is_sink: true
+        cwe: CWE-643
+        category: xpath_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [path, match]
+
+  xml.etree.ElementTree.Element:
+    doc: "stdlib ElementTree Element."
+    methods:
+      find:
+        is_sink: true
+        cwe: CWE-643
+        category: xpath_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [path, match]
+      findall:
+        is_sink: true
+        cwe: CWE-643
+        category: xpath_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [path, match]
+      findtext:
+        is_sink: true
+        cwe: CWE-643
+        category: xpath_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [path, match]
+      iterfind:
+        is_sink: true
+        cwe: CWE-643
+        category: xpath_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [path, match]
+
+  xml.etree.ElementTree.ElementTree:
+    doc: "stdlib ElementTree ElementTree."
+    methods:
+      find:
+        is_sink: true
+        cwe: CWE-643
+        category: xpath_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [path, match]
+      findall:
+        is_sink: true
+        cwe: CWE-643
+        category: xpath_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [path, match]
+      findtext:
+        is_sink: true
+        cwe: CWE-643
+        category: xpath_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [path, match]
+      iterfind:
+        is_sink: true
+        cwe: CWE-643
+        category: xpath_injection
+        severity: HIGH
+        dangerous_args: [0]
+        dangerous_keywords: [path, match]
+
+sinks:
+  - cwe: CWE-90
+    category: ldap_injection
+    severity: HIGH
+    fqns:
+      - ldap.ldapobject.LDAPObject.search
+      - ldap.ldapobject.LDAPObject.search_s
+      - ldap.ldapobject.LDAPObject.search_ext_s
+      - ldap3.Connection.search
+    dangerous_args: [0, 1, 2]
+    dangerous_keywords: [base, filterstr, search_base, search_filter]
+
+  - cwe: CWE-643
+    category: xpath_injection
+    severity: HIGH
+    fqns:
+      - lxml.etree.XPath
+      - lxml.etree.ETXPath
+      - lxml.etree._Element.xpath
+      - lxml.etree._ElementTree.xpath
+      - lxml.etree._Element.find
+      - lxml.etree._Element.findall
+      - lxml.etree._Element.findtext
+      - lxml.etree._Element.iterfind
+      - lxml.etree._ElementTree.find
+      - lxml.etree._ElementTree.findall
+      - lxml.etree._ElementTree.findtext
+      - lxml.etree._ElementTree.iterfind
+      - xml.etree.ElementTree.Element.find
+      - xml.etree.ElementTree.Element.findall
+      - xml.etree.ElementTree.Element.findtext
+      - xml.etree.ElementTree.Element.iterfind
+      - xml.etree.ElementTree.ElementTree.find
+      - xml.etree.ElementTree.ElementTree.findall
+      - xml.etree.ElementTree.ElementTree.findtext
+      - xml.etree.ElementTree.ElementTree.iterfind
+    dangerous_args: [0]
+    dangerous_keywords: [path, _path, match]
+
+sanitizers:
+  - fqn: ldap.filter.escape_filter_chars
+    clears_cwes: [CWE-90]
+  - fqn: ldap.dn.escape_dn_chars
+    clears_cwes: [CWE-90]
+  - fqn: ldap3.utils.conv.escape_filter_chars
+    clears_cwes: [CWE-90]
+  - fqn: ldap3.utils.dn.escape_rdn
+    clears_cwes: [CWE-90]

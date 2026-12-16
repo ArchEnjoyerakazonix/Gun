@@ -6,6 +6,11 @@ import os
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Set
 
+try:
+    from security_auditor.analysis.secrets import redact_secrets_in_text
+except Exception:  # pragma: no cover - relative fallback
+    from .secrets import redact_secrets_in_text
+
 SEVERITY_LEVEL = {"CRITICAL": "error", "HIGH": "error", "MEDIUM": "warning", "LOW": "note"}
 
 
@@ -97,9 +102,32 @@ def stable_fingerprint(finding, root: Optional[str] = None) -> str:
     if root:
         try: path = os.path.relpath(path, root)
         except ValueError: pass
-    identity = "\0".join((finding.cwe, path.replace(os.sep, "/"),
-                           finding.sink_node.symbol_name,
-                           finding.source_node.symbol_name))
+    parts = [
+        finding.cwe,
+        path.replace(os.sep, "/"),
+        finding.sink_node.symbol_name,
+        finding.source_node.symbol_name,
+    ]
+    category = getattr(finding, "category", "")
+    if category == "hardcoded_secret":
+        digest = next(
+            (
+                item.get("secret_digest")
+                for item in (getattr(finding, "evidence", ()) or ())
+                if isinstance(item, dict) and item.get("secret_digest")
+            ),
+            None,
+        )
+        parts.append(str(digest or getattr(finding.sink_node, "code_snippet", "")))
+    elif category == "unsafe_configuration" and finding.sink_node.symbol_name in {
+        "django-csrf-exempt",
+        "django-hardcoded-secret-key",
+        "flask-hardcoded-secret-key",
+        "flask-config-hardcoded-secret-key",
+        "jwt-hardcoded-secret",
+    }:
+        parts.append(str(getattr(finding.sink_node, "code_snippet", "")))
+    identity = "\0".join(parts)
     return hashlib.sha256(identity.encode("utf-8")).hexdigest()[:32]
 
 
@@ -109,8 +137,11 @@ def finding_record(finding, root: Optional[str] = None) -> Dict[str, Any]:
     score = triage_score(finding)
     data["triage_score"] = score
     data["priority"] = score
-    if root:
-        for key in ("source", "sink"):
+    for key in ("source", "sink"):
+        snippet = data.get(key, {}).get("code_snippet")
+        if snippet:
+            data[key]["code_snippet"] = redact_secrets_in_text(str(snippet))
+        if root:
             try: data[key]["file_path"] = os.path.relpath(data[key]["file_path"], root)
             except ValueError: pass
     return data

@@ -141,7 +141,6 @@ class ReachabilityTests(unittest.TestCase):
 
 
 class BranchStateTests(unittest.TestCase):
-    @unittest.expectedFailure  # Known baseline heap defect; NOT fixed by stage 1.
     def test_both_directions_detect(self):
         for solver in ('rounds', 'worklist'):
             for a,b in [("request.args['x']", "'safe'"), ("'safe'", "request.args['x']")]:
@@ -155,12 +154,10 @@ class BranchStateTests(unittest.TestCase):
         _,fs=analyze("import os\ndef f(request,flag):\n d={}\n if flag:\n  d['cmd']=request.args['x']\n else:\n  d['cmd']='safe'\n d['cmd']='fixed'\n os.system(d['cmd'])\n")
         self.assertEqual(fs, [])
 
-    @unittest.expectedFailure  # Known baseline heap defect; NOT fixed by stage 1.
     def test_alias_in_branch_is_preserved(self):
         _,fs=analyze("import os\ndef f(request,flag):\n d={}\n a=d\n if flag:\n  a['cmd']=request.args['x']\n else:\n  d['cmd']='safe'\n os.system(d['cmd'])\n")
         self.assertEqual(len(fs), 1)
 
-    @unittest.expectedFailure  # Known baseline heap defect; NOT fixed by stage 1.
     def test_no_cross_branch_write_read(self):
         _,fs=analyze("import os\ndef f(request,flag):\n d={'cmd':'safe'}\n if flag:\n  d['cmd']=request.args['x']\n else:\n  os.system(d['cmd'])\n")
         self.assertEqual(fs, [])
@@ -173,6 +170,10 @@ class BranchStateTests(unittest.TestCase):
         # This was clean on 988187a. Naive heap branch union introduced a NEW
         # false positive, which is why that candidate patch was rejected.
         _,fs=analyze("import os\ndef f(request,flag):\n d={'cmd':'safe'}\n if flag:\n  d['cmd']=request.args['x']\n  return\n else:\n  d['cmd']='safe'\n os.system(d['cmd'])\n")
+        self.assertEqual(fs, [])
+
+    def test_terminating_if_without_else_does_not_infect_continuation(self):
+        _,fs=analyze("import os\ndef f(request,flag):\n d={'cmd':'safe'}\n if flag:\n  d['cmd']=request.args['x']\n  return\n os.system(d['cmd'])\n")
         self.assertEqual(fs, [])
 
 

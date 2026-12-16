@@ -1,7 +1,7 @@
 name: xxe_lxml
-version: "1.1.0"
+version: "1.2.0"
 framework: lxml
-description: "Model pack for XXE (XML External Entity) vulnerabilities via lxml, ElementTree, minidom, pulldom, and sax."
+description: "Model pack for XXE (XML External Entity) vulnerabilities via lxml, ElementTree, minidom, pulldom, expatbuilder, and sax."
 
 sinks:
   - cwe: CWE-611
@@ -10,14 +10,23 @@ sinks:
     fqns:
       - lxml.etree.parse
       - lxml.etree.fromstring
+      - lxml.etree.XML
+      - lxml.etree.iterparse
       - xml.etree.ElementTree.parse
       - xml.etree.ElementTree.fromstring
+      - xml.etree.ElementTree.XML
+      - xml.etree.ElementTree.XMLID
+      - xml.etree.ElementTree.iterparse
       - xml.etree.cElementTree.parse
       - xml.etree.cElementTree.fromstring
+      - xml.etree.cElementTree.XML
+      - xml.etree.cElementTree.iterparse
       - xml.dom.minidom.parse
       - xml.dom.minidom.parseString
       - xml.dom.pulldom.parse
       - xml.dom.pulldom.parseString
+      - xml.dom.expatbuilder.parse
+      - xml.dom.expatbuilder.parseString
       - xml.sax.parse
       - xml.sax.parseString
     dangerous_args: [0]

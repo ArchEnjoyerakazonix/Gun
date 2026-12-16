@@ -1,0 +1,80 @@
+{
+  "baseline": "realvuln-python-after-convergence-2026-12-14.json",
+  "parameter_run": null,
+  "projects": {
+    "pygoat": {
+      "competing_match": 1,
+      "fn_mixed": 2,
+      "fn_outside_python": 11,
+      "fn_python_only": 52,
+      "missed": 65,
+      "modules": 80,
+      "no_report_in_file": 37,
+      "other_cwe_in_range": 2,
+      "other_cwe_outside_range": 24,
+      "positive": 78,
+      "reports": 14,
+      "same_cwe_outside_range": 1,
+      "skipped": 0,
+      "tp_margin_0": 13,
+      "tp_margin_10": 13,
+      "tp_margin_20": 13,
+      "tp_margin_5": 13,
+      "tp_python_only": 13
+    },
+    "vampi": {
+      "fn_python_only": 15,
+      "missed": 15,
+      "modules": 11,
+      "no_report_in_file": 15,
+      "positive": 15,
+      "reports": 0,
+      "skipped": 0,
+      "tp_margin_0": 0,
+      "tp_margin_10": 0,
+      "tp_margin_20": 0,
+      "tp_margin_5": 0
+    },
+    "vulnpy": {
+      "competing_match": 2,
+      "fn_python_only": 74,
+      "missed": 74,
+      "modules": 93,
+      "no_report_in_file": 71,
+      "positive": 80,
+      "reports": 6,
+      "same_cwe_outside_range": 1,
+      "skipped": 2,
+      "tp_margin_0": 5,
+      "tp_margin_10": 6,
+      "tp_margin_20": 6,
+      "tp_margin_5": 6,
+      "tp_python_only": 6
+    }
+  },
+  "report_sha256": {
+    "pygoat": "0121963ecf671c4405c95ff9012e7cfe40fc5902b62862ab5a21da1d84ccdc3c",
+    "vampi": "14acd4803071eb2ce47831e9b77b81fae456e5eecfdd133ba9152d7b6e076ca0",
+    "vulnpy": "5f23d3e1427741a95e59c46c72cf32ed32db8fae38eeb1c2415cfacca774f48c"
+  },
+  "totals": {
+    "competing_match": 3,
+    "fn_mixed": 2,
+    "fn_outside_python": 11,
+    "fn_python_only": 141,
+    "missed": 154,
+    "modules": 184,
+    "no_report_in_file": 123,
+    "other_cwe_in_range": 2,
+    "other_cwe_outside_range": 24,
+    "positive": 173,
+    "reports": 20,
+    "same_cwe_outside_range": 2,
+    "skipped": 2,
+    "tp_margin_0": 18,
+    "tp_margin_10": 19,
+    "tp_margin_20": 19,
+    "tp_margin_5": 19,
+    "tp_python_only": 19
+  }
+}

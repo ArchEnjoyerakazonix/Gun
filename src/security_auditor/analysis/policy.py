@@ -165,6 +165,7 @@ PROPAGATORS: FrozenSet[str] = frozenset({
     # it as a propagator is what keeps ``exec(compile(src, ...))`` a finding
     # while a standalone ``compile`` (a syntax probe) stops claiming execution.
     "compile", "builtins.compile",
+    "tarfile.open", "tarfile.TarFile.open", "zipfile.ZipFile",
 })
 
 
@@ -182,6 +183,7 @@ class SinkSpec:
     suppress_if_capabilities: Tuple[str, ...] = ()
     requires_capabilities: Tuple[str, ...] = ()
     safe_keyword_values: Dict[str, Tuple[str, ...]] = field(default_factory=dict)
+    unsafe_keyword_values: Dict[str, Tuple[str, ...]] = field(default_factory=dict)
     configuration_sink: bool = False
     requires_pinned_revision: bool = False
 
@@ -247,6 +249,7 @@ class Policy:
         self.source_calls: FrozenSet[str] = frozenset({
             "input", "builtins.input", "raw_input", "sys.stdin.read",
             "sys.stdin.readline", "flask.request.get_json",
+            "flask.request.get_data", "request.get_data", "request.get_json",
         }) if not self.disable_legacy_tables else frozenset()
 
         self.sinks: List[SinkSpec] = []
@@ -546,6 +549,7 @@ class Policy:
                 suppress_if_capabilities=effect.suppress_if_capabilities,
                 requires_capabilities=effect.requires_capabilities,
                 safe_keyword_values=dict(effect.safe_keyword_values) if isinstance(effect.safe_keyword_values, dict) else {},
+                unsafe_keyword_values=dict(effect.unsafe_keyword_values) if isinstance(effect.unsafe_keyword_values, dict) else {},
                 configuration_sink=effect.configuration_sink,
                 requires_pinned_revision=getattr(effect, "requires_pinned_revision", False),
             ))

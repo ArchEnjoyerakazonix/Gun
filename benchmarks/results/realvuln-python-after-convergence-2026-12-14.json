@@ -1,0 +1,210 @@
+{
+  "benchmark": "RealVuln 3.1.1 ground truth, three repositories",
+  "benchmark_url": "https://github.com/kolega-ai/Real-Vuln-Benchmark",
+  "benchmark_commit": "d376b96b64337de19e01e17a51ddb2f54814f432",
+  "date": "2026-12-14",
+  "gun_base_commit": "dccbb9f889f17f9ec5dd8d63f3b7dae587b5f7ec",
+  "gun_source_diff_sha256": "74fa10686da56e77ee89c50bd21c15839eb2281b49903f613268c8d49f8f7cd3",
+  "bandit_version": "1.9.4",
+  "semgrep_version": "1.189.0",
+  "semgrep_rules_commit": "42b26ef1bb1f6335270e25cc27133deb16edd416",
+  "matcher": "RealVuln maximum-v2; accepted CWE, location and +/- 10 lines",
+  "caveats": [
+    "RealVuln counts unmatched labeled-CWE findings as false positives, even if ground truth is incomplete",
+    "Semgrep findings without CWE are omitted; one finding can yield multiple CWE candidates",
+    "GUN skipped two files classified as tests in vulnpy; none of its ground-truth entries are in tests",
+    "Target applications contain deliberately vulnerable code; scanned without executing",
+    "PyGoat was inspected when fixing convergence, so it is not a blind evaluation of the current GUN revision"
+  ],
+  "repos": {
+    "pygoat": {
+      "repo_id": "pygoat",
+      "commit_sha": "2fb0c600245f50670e8b9233c784afe61e8b340b",
+      "matcher": "RealVuln maximum-v2: file + acceptable CWE + line range +/- 10",
+      "gun_analysis": {
+        "solver_converged": true,
+        "input_coverage_complete": true,
+        "analysis_complete": true,
+        "incomplete_reasons": []
+      },
+      "gun_comparable": true,
+      "tools": {
+        "gun": {
+          "tp": 13,
+          "fp": 1,
+          "fn": 65,
+          "tn": 10,
+          "fp_matched_safe_traps": 0,
+          "fp_unmatched_findings": 1,
+          "recall": 0.16666666666666666,
+          "precision": 0.9285714285714286,
+          "normalised_findings": 14,
+          "untagged_findings": 0
+        },
+        "gun-strict": {
+          "tp": 13,
+          "fp": 1,
+          "fn": 65,
+          "tn": 10,
+          "fp_matched_safe_traps": 0,
+          "fp_unmatched_findings": 1,
+          "recall": 0.16666666666666666,
+          "precision": 0.9285714285714286,
+          "normalised_findings": 14,
+          "untagged_findings": 0
+        },
+        "bandit": {
+          "tp": 17,
+          "fp": 48,
+          "fn": 61,
+          "tn": 10,
+          "fp_matched_safe_traps": 0,
+          "fp_unmatched_findings": 48,
+          "recall": 0.21794871794871795,
+          "precision": 0.26153846153846155,
+          "normalised_findings": 65,
+          "untagged_findings": 0
+        },
+        "semgrep": {
+          "tp": 29,
+          "fp": 85,
+          "fn": 49,
+          "tn": 9,
+          "fp_matched_safe_traps": 1,
+          "fp_unmatched_findings": 84,
+          "recall": 0.3717948717948718,
+          "precision": 0.2543859649122807,
+          "normalised_findings": 114,
+          "untagged_findings": 114
+        }
+      },
+      "ground_truth_sha256": "af31982ab2f194864ee0d20332da55fafe950a0d0b2a43c7f86f36f27a10eb87"
+    },
+    "vulnpy": {
+      "repo_id": "vulnpy",
+      "commit_sha": "d1d0f64c06f038fe59a049e0e6001bfaf9839697",
+      "matcher": "RealVuln maximum-v2: file + acceptable CWE + line range +/- 10",
+      "gun_analysis": {
+        "solver_converged": true,
+        "input_coverage_complete": true,
+        "analysis_complete": true,
+        "incomplete_reasons": []
+      },
+      "gun_comparable": true,
+      "tools": {
+        "gun": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 74,
+          "tn": 16,
+          "fp_matched_safe_traps": 0,
+          "fp_unmatched_findings": 0,
+          "recall": 0.075,
+          "precision": 1.0,
+          "normalised_findings": 6,
+          "untagged_findings": 0
+        },
+        "gun-strict": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 78,
+          "tn": 16,
+          "fp_matched_safe_traps": 0,
+          "fp_unmatched_findings": 0,
+          "recall": 0.025,
+          "precision": 1.0,
+          "normalised_findings": 2,
+          "untagged_findings": 0
+        },
+        "bandit": {
+          "tp": 15,
+          "fp": 72,
+          "fn": 65,
+          "tn": 16,
+          "fp_matched_safe_traps": 0,
+          "fp_unmatched_findings": 72,
+          "recall": 0.1875,
+          "precision": 0.1724137931034483,
+          "normalised_findings": 87,
+          "untagged_findings": 0
+        },
+        "semgrep": {
+          "tp": 20,
+          "fp": 12,
+          "fn": 60,
+          "tn": 16,
+          "fp_matched_safe_traps": 0,
+          "fp_unmatched_findings": 12,
+          "recall": 0.25,
+          "precision": 0.625,
+          "normalised_findings": 32,
+          "untagged_findings": 11
+        }
+      },
+      "ground_truth_sha256": "1a1f5f33e8600159ec22ab398be6a721bd02845ce9e6f11241d40db61fb1b524"
+    },
+    "vampi": {
+      "repo_id": "vampi",
+      "commit_sha": "1713b54b601ad29582581eeda4b31fceb1319874",
+      "matcher": "RealVuln maximum-v2: file + acceptable CWE + line range +/- 10",
+      "gun_analysis": {
+        "solver_converged": true,
+        "input_coverage_complete": true,
+        "analysis_complete": true,
+        "incomplete_reasons": []
+      },
+      "gun_comparable": true,
+      "tools": {
+        "gun": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 15,
+          "tn": 4,
+          "fp_matched_safe_traps": 0,
+          "fp_unmatched_findings": 0,
+          "recall": 0.0,
+          "precision": null,
+          "normalised_findings": 0,
+          "untagged_findings": 0
+        },
+        "gun-strict": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 15,
+          "tn": 4,
+          "fp_matched_safe_traps": 0,
+          "fp_unmatched_findings": 0,
+          "recall": 0.0,
+          "precision": null,
+          "normalised_findings": 0,
+          "untagged_findings": 0
+        },
+        "bandit": {
+          "tp": 2,
+          "fp": 5,
+          "fn": 13,
+          "tn": 4,
+          "fp_matched_safe_traps": 0,
+          "fp_unmatched_findings": 5,
+          "recall": 0.13333333333333333,
+          "precision": 0.2857142857142857,
+          "normalised_findings": 7,
+          "untagged_findings": 0
+        },
+        "semgrep": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 15,
+          "tn": 4,
+          "fp_matched_safe_traps": 0,
+          "fp_unmatched_findings": 1,
+          "recall": 0.0,
+          "precision": 0.0,
+          "normalised_findings": 1,
+          "untagged_findings": 0
+        }
+      },
+      "ground_truth_sha256": "4e9d00909b9d38bb20ba05776a15435c1ab066f48913b72e7f653dc3fcd5d0f3"
+    }
+  }
+}

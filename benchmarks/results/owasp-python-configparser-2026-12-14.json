@@ -1,0 +1,414 @@
+{
+  "method": "file-level exact-CWE presence per labeled case; not an official OWASP scorecard",
+  "excluded_incomplete_gun_cases": [],
+  "cases": 1230,
+  "positive_cases": 452,
+  "negative_cases": 778,
+  "tools": {
+    "gun-strict": {
+      "tp": 86,
+      "fp": 65,
+      "tn": 713,
+      "fn": 366,
+      "precision": 0.5695364238410596,
+      "recall": 0.1902654867256637,
+      "false_positive_rate": 0.08354755784061697,
+      "raw_findings": 151,
+      "untagged_findings": 0,
+      "findings_outside_labeled_cases": 0,
+      "per_category": {
+        "cmdi": {
+          "tp": 9,
+          "fp": 0,
+          "tn": 7,
+          "fn": 4
+        },
+        "codeinj": {
+          "tp": 12,
+          "fp": 16,
+          "tn": 17,
+          "fn": 8
+        },
+        "deserialization": {
+          "tp": 11,
+          "fp": 4,
+          "tn": 32,
+          "fn": 7
+        },
+        "hash": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 80,
+          "fn": 71
+        },
+        "ldapi": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 13,
+          "fn": 16
+        },
+        "pathtraver": {
+          "tp": 31,
+          "fp": 25,
+          "tn": 78,
+          "fn": 34
+        },
+        "redirect": {
+          "tp": 9,
+          "fp": 10,
+          "tn": 11,
+          "fn": 4
+        },
+        "securecookie": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 15,
+          "fn": 24
+        },
+        "sqli": {
+          "tp": 3,
+          "fp": 0,
+          "tn": 11,
+          "fn": 2
+        },
+        "trustbound": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 19,
+          "fn": 18
+        },
+        "weakrand": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 227,
+          "fn": 99
+        },
+        "xpathi": {
+          "tp": 6,
+          "fp": 2,
+          "tn": 133,
+          "fn": 45
+        },
+        "xss": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 58,
+          "fn": 31
+        },
+        "xxe": {
+          "tp": 5,
+          "fp": 8,
+          "tn": 12,
+          "fn": 3
+        }
+      }
+    },
+    "gun-all": {
+      "tp": 88,
+      "fp": 65,
+      "tn": 713,
+      "fn": 364,
+      "precision": 0.5751633986928104,
+      "recall": 0.19469026548672566,
+      "false_positive_rate": 0.08354755784061697,
+      "raw_findings": 153,
+      "untagged_findings": 0,
+      "findings_outside_labeled_cases": 0,
+      "per_category": {
+        "cmdi": {
+          "tp": 9,
+          "fp": 0,
+          "tn": 7,
+          "fn": 4
+        },
+        "codeinj": {
+          "tp": 12,
+          "fp": 16,
+          "tn": 17,
+          "fn": 8
+        },
+        "deserialization": {
+          "tp": 11,
+          "fp": 4,
+          "tn": 32,
+          "fn": 7
+        },
+        "hash": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 80,
+          "fn": 71
+        },
+        "ldapi": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 13,
+          "fn": 16
+        },
+        "pathtraver": {
+          "tp": 31,
+          "fp": 25,
+          "tn": 78,
+          "fn": 34
+        },
+        "redirect": {
+          "tp": 9,
+          "fp": 10,
+          "tn": 11,
+          "fn": 4
+        },
+        "securecookie": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 15,
+          "fn": 24
+        },
+        "sqli": {
+          "tp": 5,
+          "fp": 0,
+          "tn": 11,
+          "fn": 0
+        },
+        "trustbound": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 19,
+          "fn": 18
+        },
+        "weakrand": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 227,
+          "fn": 99
+        },
+        "xpathi": {
+          "tp": 6,
+          "fp": 2,
+          "tn": 133,
+          "fn": 45
+        },
+        "xss": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 58,
+          "fn": 31
+        },
+        "xxe": {
+          "tp": 5,
+          "fp": 8,
+          "tn": 12,
+          "fn": 3
+        }
+      }
+    },
+    "bandit": {
+      "tp": 108,
+      "fp": 25,
+      "tn": 753,
+      "fn": 344,
+      "precision": 0.8120300751879699,
+      "recall": 0.23893805309734514,
+      "false_positive_rate": 0.032133676092544985,
+      "raw_findings": 533,
+      "untagged_findings": 0,
+      "findings_outside_labeled_cases": 0,
+      "per_category": {
+        "cmdi": {
+          "tp": 13,
+          "fp": 7,
+          "tn": 0,
+          "fn": 0
+        },
+        "codeinj": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 33,
+          "fn": 20
+        },
+        "deserialization": {
+          "tp": 13,
+          "fp": 7,
+          "tn": 29,
+          "fn": 5
+        },
+        "hash": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 80,
+          "fn": 71
+        },
+        "ldapi": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 13,
+          "fn": 16
+        },
+        "pathtraver": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 103,
+          "fn": 65
+        },
+        "redirect": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 21,
+          "fn": 13
+        },
+        "securecookie": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 15,
+          "fn": 24
+        },
+        "sqli": {
+          "tp": 5,
+          "fp": 11,
+          "tn": 0,
+          "fn": 0
+        },
+        "trustbound": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 19,
+          "fn": 18
+        },
+        "weakrand": {
+          "tp": 77,
+          "fp": 0,
+          "tn": 227,
+          "fn": 22
+        },
+        "xpathi": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 135,
+          "fn": 51
+        },
+        "xss": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 58,
+          "fn": 31
+        },
+        "xxe": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 20,
+          "fn": 8
+        }
+      }
+    },
+    "semgrep": {
+      "tp": 71,
+      "fp": 73,
+      "tn": 705,
+      "fn": 381,
+      "precision": 0.4930555555555556,
+      "recall": 0.1570796460176991,
+      "false_positive_rate": 0.09383033419023136,
+      "raw_findings": 3526,
+      "untagged_findings": 2914,
+      "findings_outside_labeled_cases": 0,
+      "per_category": {
+        "cmdi": {
+          "tp": 13,
+          "fp": 7,
+          "tn": 0,
+          "fn": 0
+        },
+        "codeinj": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 33,
+          "fn": 20
+        },
+        "deserialization": {
+          "tp": 18,
+          "fp": 12,
+          "tn": 24,
+          "fn": 0
+        },
+        "hash": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 80,
+          "fn": 71
+        },
+        "ldapi": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 13,
+          "fn": 16
+        },
+        "pathtraver": {
+          "tp": 2,
+          "fp": 2,
+          "tn": 101,
+          "fn": 63
+        },
+        "redirect": {
+          "tp": 1,
+          "fp": 1,
+          "tn": 20,
+          "fn": 12
+        },
+        "securecookie": {
+          "tp": 24,
+          "fp": 15,
+          "tn": 0,
+          "fn": 0
+        },
+        "sqli": {
+          "tp": 5,
+          "fp": 0,
+          "tn": 11,
+          "fn": 0
+        },
+        "trustbound": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 19,
+          "fn": 18
+        },
+        "weakrand": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 227,
+          "fn": 99
+        },
+        "xpathi": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 135,
+          "fn": 51
+        },
+        "xss": {
+          "tp": 0,
+          "fp": 16,
+          "tn": 42,
+          "fn": 31
+        },
+        "xxe": {
+          "tp": 8,
+          "fp": 20,
+          "tn": 0,
+          "fn": 0
+        }
+      }
+    }
+  },
+  "provenance": {
+    "date": "2026-12-14",
+    "dataset_commit": "f1291485808b66e20ddb6b01b10dc71b3df8c8ba",
+    "gun_base_commit": "dccbb9f889f17f9ec5dd8d63f3b7dae587b5f7ec",
+    "gun_source_diff_sha256": "f88e4b7f1507cb5f2dd8e9879a55fa921d76df51b47d2a6e2e1353b545180d90",
+    "gun_analysis_complete": true,
+    "gun_rounds": 3,
+    "bandit_version": "1.9.4",
+    "semgrep_version": "1.189.0",
+    "semgrep_rules_commit": "42b26ef1bb1f6335270e25cc27133deb16edd416",
+    "scanner_reuse": "Bandit and Semgrep outputs reused from original full scans",
+    "caveat": "Dataset was used to design and refine GUN fixes; not a held-out evaluation"
+  }
+}

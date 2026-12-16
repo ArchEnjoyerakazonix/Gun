@@ -28,6 +28,24 @@ VALID_SEVERITIES = frozenset({"LOW", "MEDIUM", "HIGH", "CRITICAL"})
 CWE_PATTERN = re.compile(r"^CWE-\d+$")
 
 
+def _parse_keyword_value_map(raw: Any, field_name: str, origin: str, strict: bool) -> Dict[str, Tuple[str, ...]]:
+    """Parse and validate a keyword->allowed/unsafe literal value mapping."""
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        if strict:
+            raise SchemaValidationError(f"'{field_name}' must be a mapping in {origin}")
+        return {}
+    out: Dict[str, Tuple[str, ...]] = {}
+    for k, vals in raw.items():
+        if vals is not None and not isinstance(vals, (list, tuple)):
+            if strict:
+                raise SchemaValidationError(f"'{field_name}.{k}' must be a list of values in {origin}")
+            continue
+        out[str(k)] = tuple(repr(v) for v in (vals or ()))
+    return out
+
+
 class ModelRegistry:
     """Compiled repository of declarative framework and library models."""
 
@@ -125,10 +143,10 @@ class ModelRegistry:
                             dangerous_keywords=tuple(str(k) for k in m_info.get("dangerous_keywords", ())),
                             suppress_if_capabilities=tuple(str(c) for c in m_info.get("suppress_if_capabilities", ())),
                             requires_capabilities=tuple(str(c) for c in m_info.get("requires_capabilities", ())),
-                            safe_keyword_values={
-                                str(k): tuple(repr(v) for v in (vals or ()))
-                                for k, vals in (m_info.get("safe_keyword_values", {}) or {}).items()
-                            },
+                            safe_keyword_values=_parse_keyword_value_map(
+                                m_info.get("safe_keyword_values"), "safe_keyword_values", origin, strict),
+                            unsafe_keyword_values=_parse_keyword_value_map(
+                                m_info.get("unsafe_keyword_values"), "unsafe_keyword_values", origin, strict),
                         )
                 caps = frozenset(t_info.get("proven_capabilities", ()) or t_info.get("capabilities", ()))
                 elem_type = t_info.get("element_type")
@@ -173,10 +191,10 @@ class ModelRegistry:
                     receiver_dangerous=bool(s_info.get("receiver_dangerous", False)),
                     suppress_if_capabilities=tuple(str(c) for c in s_info.get("suppress_if_capabilities", ())),
                     requires_capabilities=tuple(str(c) for c in s_info.get("requires_capabilities", ())),
-                    safe_keyword_values={
-                        str(k): tuple(repr(v) for v in (vals or ()))
-                        for k, vals in (s_info.get("safe_keyword_values", {}) or {}).items()
-                    },
+                    safe_keyword_values=_parse_keyword_value_map(
+                        s_info.get("safe_keyword_values"), "safe_keyword_values", origin, strict),
+                    unsafe_keyword_values=_parse_keyword_value_map(
+                        s_info.get("unsafe_keyword_values"), "unsafe_keyword_values", origin, strict),
                     configuration_sink=bool(s_info.get("configuration_sink", False)),
                     requires_pinned_revision=bool(s_info.get("requires_pinned_revision", False)),
                     doc=str(s_info.get("doc", ""))
@@ -382,10 +400,12 @@ class ModelRegistry:
             self.predicate_guards[tail] = guard
 
         # Index propagators
+        ambiguous_prop_tails = {"open", "get", "post", "put", "delete", "run", "read", "load", "loads"}
         for prop in pack.propagators:
             self.propagators[prop.fqn] = prop
             tail = prop.fqn.split(".")[-1]
-            self.propagators[tail] = prop
+            if tail not in ambiguous_prop_tails:
+                self.propagators[tail] = prop
             if prop.wrapper_type:
                 self.call_result_types[prop.fqn] = prop.wrapper_type
 
@@ -430,6 +450,23 @@ class ModelRegistry:
     def get_type(self, fqn: str) -> Optional[TypeModel]:
         return self.types.get(fqn)
 
+    @staticmethod
+    def _sink_to_effect(s: SinkModel) -> SinkEffect:
+        return SinkEffect(
+            category=s.category,
+            cwe=s.cwe,
+            severity=s.severity,
+            dangerous_args=s.dangerous_args,
+            dangerous_keywords=s.dangerous_keywords,
+            receiver_dangerous=s.receiver_dangerous,
+            suppress_if_capabilities=s.suppress_if_capabilities,
+            requires_capabilities=s.requires_capabilities,
+            safe_keyword_values=s.safe_keyword_values,
+            unsafe_keyword_values=s.unsafe_keyword_values,
+            configuration_sink=s.configuration_sink,
+            requires_pinned_revision=getattr(s, "requires_pinned_revision", False),
+        )
+
     def match_sinks(self, fqn: str, receiver_types: Iterable[str] = (),
                     method: str = "") -> List[SinkEffect]:
         """Find matching sink effects for a call from loaded declarative models."""
@@ -437,24 +474,19 @@ class ModelRegistry:
         tail = fqn.split(".")[-1] if fqn else ""
 
         # Direct FQN match
-        sinks_to_check = self.sinks_by_fqn.get(fqn, [])
+        sinks_to_check = list(self.sinks_by_fqn.get(fqn, []))
         if not sinks_to_check and tail:
             sinks_to_check = [s for s in self.sinks_by_tail.get(tail, []) if any(f == tail or f == fqn for f in s.fqns)]
+        if method:
+            seen_sinks = set(id(s) for s in sinks_to_check)
+            for r_type in receiver_types:
+                for s in self.sinks_by_fqn.get(f"{r_type}.{method}", []):
+                    if id(s) not in seen_sinks:
+                        seen_sinks.add(id(s))
+                        sinks_to_check.append(s)
 
         for s in sinks_to_check:
-            effects.append(SinkEffect(
-                category=s.category,
-                cwe=s.cwe,
-                severity=s.severity,
-                dangerous_args=s.dangerous_args,
-                dangerous_keywords=s.dangerous_keywords,
-                receiver_dangerous=s.receiver_dangerous,
-                suppress_if_capabilities=s.suppress_if_capabilities,
-                requires_capabilities=s.requires_capabilities,
-                safe_keyword_values=s.safe_keyword_values,
-                configuration_sink=s.configuration_sink,
-                requires_pinned_revision=getattr(s, "requires_pinned_revision", False),
-            ))
+            effects.append(self._sink_to_effect(s))
 
         # Receiver type method match
         for r_type in receiver_types:
@@ -471,6 +503,7 @@ class ModelRegistry:
                         suppress_if_capabilities=m_spec.suppress_if_capabilities,
                         requires_capabilities=m_spec.requires_capabilities,
                         safe_keyword_values=m_spec.safe_keyword_values,
+                        unsafe_keyword_values=m_spec.unsafe_keyword_values,
                         configuration_sink=False,
                     ))
         return effects

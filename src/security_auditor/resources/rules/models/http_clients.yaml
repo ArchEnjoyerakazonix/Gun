@@ -1,7 +1,7 @@
 name: http_clients
-version: "1.0.0"
+version: "1.1.0"
 framework: standard
-description: "Model pack for HTTP clients (requests, httpx, urllib) with exact argument roles."
+description: "Model pack for HTTP clients (requests, httpx, urllib, urllib3, http.client) with exact argument roles."
 
 types:
   requests.Session:
@@ -18,6 +18,31 @@ types:
         dangerous_args: [0]
         dangerous_keywords: [url]
       post:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [url]
+      put:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [url]
+      patch:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [url]
+      delete:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [url]
+      head:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [url]
+      options:
         is_sink: true
         cwe: CWE-918
         dangerous_args: [0]
@@ -55,6 +80,105 @@ types:
         cwe: CWE-918
         dangerous_args: [0]
         dangerous_keywords: [url]
+      post:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [url]
+      put:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [url]
+      patch:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [url]
+      delete:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [url]
+
+  urllib3.PoolManager:
+    doc: "urllib3 PoolManager."
+    methods:
+      request:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [1]
+        dangerous_keywords: [url]
+      urlopen:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [1]
+        dangerous_keywords: [url]
+
+  urllib3.HTTPConnectionPool:
+    doc: "urllib3 HTTPConnectionPool."
+    methods:
+      request:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [1]
+        dangerous_keywords: [url]
+      urlopen:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [1]
+        dangerous_keywords: [url]
+
+  urllib3.HTTPSConnectionPool:
+    doc: "urllib3 HTTPSConnectionPool."
+    methods:
+      request:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [1]
+        dangerous_keywords: [url]
+      urlopen:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [1]
+        dangerous_keywords: [url]
+
+  http.client.HTTPConnection:
+    doc: "stdlib HTTPConnection."
+    methods:
+      request:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [1]
+        dangerous_keywords: [url]
+      putrequest:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0, 1]
+        dangerous_keywords: [method, url]
+
+  http.client.HTTPSConnection:
+    doc: "stdlib HTTPSConnection."
+    methods:
+      request:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [1]
+        dangerous_keywords: [url]
+      putrequest:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0, 1]
+        dangerous_keywords: [method, url]
+
+  urllib.request.OpenerDirector:
+    doc: "urllib OpenerDirector."
+    methods:
+      open:
+        is_sink: true
+        cwe: CWE-918
+        dangerous_args: [0]
+        dangerous_keywords: [fullurl]
 
 sinks:
   - cwe: CWE-918
@@ -63,8 +187,25 @@ sinks:
     fqns:
       - requests.request
       - httpx.request
+      - urllib3.PoolManager.request
+      - urllib3.PoolManager.urlopen
+      - urllib3.HTTPConnectionPool.request
+      - urllib3.HTTPConnectionPool.urlopen
+      - urllib3.HTTPSConnectionPool.request
+      - urllib3.HTTPSConnectionPool.urlopen
+      - http.client.HTTPConnection.request
+      - http.client.HTTPSConnection.request
     dangerous_args: [1]
     dangerous_keywords: [url, uri]
+
+  - cwe: CWE-918
+    category: ssrf
+    severity: HIGH
+    fqns:
+      - http.client.HTTPConnection.putrequest
+      - http.client.HTTPSConnection.putrequest
+    dangerous_args: [0, 1]
+    dangerous_keywords: [method, url]
 
   - cwe: CWE-918
     category: ssrf
@@ -85,5 +226,6 @@ sinks:
       - urllib.request.urlopen
       - urllib.request.urlretrieve
       - urllib.request.Request
+      - urllib.request.OpenerDirector.open
     dangerous_args: [0]
-    dangerous_keywords: [url, uri]
+    dangerous_keywords: [url, uri, fullurl]
